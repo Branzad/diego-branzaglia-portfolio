@@ -1,0 +1,1911 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#129504;</text></svg>">
+<title>Diego Branzaglia — Inside my head</title>
+<meta name="description" content="A personal knowledge graph: 4 areas, 25 real projects with README-level detail, live example links and draggable nodes.">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0b1020;
+    --panel:   rgba(13, 19, 38, 0.94);
+    --line:    rgba(125, 160, 230, 0.13);
+    --royal:   #2e5aa8;
+    --azure:   #4a90ff;   /* workflow */
+    --green:   #2dd4a7;   /* project / output */
+    --gold:    #ffd166;   /* favorites */
+    --sky:     #8fb0e8;
+    --white:   #eef3ff;
+    --muted:   rgba(180, 200, 235, 0.55);
+    --font:    'Poppins', 'Century Gothic', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    --mono:    'Consolas', 'Courier New', monospace;
+  }
+
+  body { background: var(--bg); color: var(--white); font-family: var(--font); overflow-x: hidden; }
+  ::selection { background: var(--azure); color: #fff; }
+  button { font-family: var(--font); }
+
+  /* ═══ TOPBAR ═══ */
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 18px;
+    background: rgba(8, 12, 24, 0.88);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  #topbar .logo { font-size: 14.5px; font-weight: 800; color: var(--azure); white-space: nowrap; }
+  .mode-toggle { display: flex; gap: 5px; background: rgba(255,255,255,0.05); border-radius: 11px; padding: 4px; }
+  .mode-btn { font-size: 12px; font-weight: 600; color: var(--muted); background: none; border: none; border-radius: 8px; padding: 7px 15px; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+  .mode-btn.on { background: linear-gradient(90deg, var(--royal), var(--azure)); color: #fff; }
+
+  #search { flex: 1; max-width: 360px; font-family: var(--font); font-size: 12.5px; color: var(--white); background: rgba(255,255,255,0.06); border: 1px solid transparent; border-radius: 11px; padding: 9px 15px; outline: none; }
+  #search:focus { border-color: rgba(74,144,255,0.5); }
+  #search::placeholder { color: var(--muted); }
+
+  #legend { display: flex; align-items: center; gap: 13px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  #legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: -0.5px; }
+  #legend .star { color: var(--gold); font-size: 12px; margin-right: 3px; }
+
+  #topstats { margin-left: auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  #topstats b { color: var(--sky); font-weight: 700; }
+
+  @media (max-width: 1100px) { #topstats { display: none; } }
+  @media (max-width: 860px) { #legend { display: none; } #search { max-width: 130px; } }
+
+  /* ═══ GRAPH ═══ */
+  #graph-mode { position: fixed; inset: 0; z-index: 1; }
+  #graph-mode.hidden { display: none; }
+  #net { position: absolute; inset: 0; width: 100vw; height: 100vh; }
+
+  .hint-bar {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    z-index: 5; font-size: 12px; font-style: italic; color: var(--muted);
+    background: rgba(10, 15, 30, 0.8); border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 20px; pointer-events: none; white-space: nowrap;
+  }
+
+  /* ═══ SIDEBAR ═══ */
+  #side {
+    position: absolute; top: 55px; right: 0; bottom: 0; z-index: 6;
+    width: 300px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    transition: transform 0.28s ease;
+  }
+  #side.closed { transform: translateX(300px); }
+
+  #side-toggle {
+    position: absolute; top: 14px; left: -34px;
+    width: 34px; height: 40px;
+    background: var(--panel); border: 1px solid var(--line); border-right: none;
+    border-radius: 9px 0 0 9px; color: var(--sky); font-size: 14px; cursor: pointer;
+  }
+
+  #side-head { padding: 16px 18px 8px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sky); }
+  #side-sub { padding: 0 18px 12px; font-size: 11px; font-style: italic; color: var(--muted); line-height: 1.5; }
+  #side-list { flex: 1; overflow-y: auto; padding: 0 10px 20px; }
+  #side-list::-webkit-scrollbar { width: 5px; }
+  #side-list::-webkit-scrollbar-thumb { background: rgba(120,160,235,0.25); border-radius: 3px; }
+
+  .sg-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px 7px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; color: var(--white); border-radius: 8px; }
+  .sg-head.active { background: rgba(74, 144, 255, 0.16); color: #fff; outline: 1px solid rgba(74, 144, 255, 0.4); }
+  .sg-head .cnt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); font-weight: 400; }
+
+  .s-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 8px 6px 20px;
+    font-size: 12px; color: rgba(220, 232, 255, 0.8);
+    border-radius: 8px; cursor: pointer;
+  }
+  .s-item.sub { padding-left: 34px; font-size: 11.5px; }
+  .s-item:hover { background: rgba(74, 144, 255, 0.1); color: #fff; }
+  .s-item.hit { background: rgba(74, 144, 255, 0.18); color: #fff; }
+  .s-item .m { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .s-item .tdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; flex-shrink: 0; }
+  .s-item .nm { flex: 1; display: flex; align-items: center; min-width: 0; }
+  .s-item .nm span.txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-item .fav { color: var(--gold); margin-right: 4px; font-size: 11px; }
+
+  @media (max-width: 860px) { #side { width: 268px; } #side.closed { transform: translateX(268px); } }
+
+  /* ═══ README PANEL ═══ */
+  #panel-wrap {
+    position: fixed; inset: 0; z-index: 60;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgba(4, 8, 18, 0.66);
+    backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  }
+  #panel-wrap.open { display: flex; }
+
+  #panel {
+    width: min(760px, 95vw); max-height: 88vh;
+    display: flex; flex-direction: column;
+    border-radius: 14px; overflow: hidden;
+    background: #0e1428;
+    border: 1px solid rgba(125, 165, 240, 0.28);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+    animation: panelIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  @keyframes panelIn { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  #panel-tab {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 20px;
+    background: rgba(8, 12, 24, 0.9);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  #panel-tab .fdot { width: 9px; height: 9px; border-radius: 50%; }
+  #panel-tab .fav { color: var(--gold); margin-left: auto; font-size: 13px; }
+
+  #panel-scroll { overflow-y: auto; padding: 26px 34px 10px; }
+  #panel-scroll::-webkit-scrollbar { width: 6px; }
+  #panel-scroll::-webkit-scrollbar-thumb { background: rgba(120,160,235,0.25); border-radius: 3px; }
+
+  #panel h2 { font-size: 23px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+  #panel .oneliner { font-size: 13px; font-style: italic; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+
+  .rsec { margin-bottom: 20px; }
+  .rsec .rh {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    color: var(--sky); margin-bottom: 8px;
+    padding-bottom: 5px; border-bottom: 1px solid rgba(125, 160, 230, 0.12);
+  }
+  .rsec .rh::before { content: '## '; color: rgba(125, 160, 230, 0.4); }
+  .rsec.res .rh { color: var(--green); }
+  .rsec p { font-size: 13.5px; line-height: 1.7; color: rgba(222, 233, 255, 0.88); margin-bottom: 8px; }
+  .rsec p b { color: #fff; }
+  .rsec.res p b, .rsec ol b { color: var(--green); }
+
+  .rsec ol { margin: 4px 0 0 18px; }
+  .rsec ol li { font-size: 13.5px; line-height: 1.65; color: rgba(222, 233, 255, 0.88); margin-bottom: 9px; padding-left: 4px; }
+  .rsec ol li b { color: #fff; }
+  .rsec ol li .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .rlinks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rlinks a {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--sky);
+    text-decoration: none;
+    border: 1px solid rgba(143, 176, 232, 0.4);
+    border-radius: 999px; padding: 7px 15px;
+    transition: all 0.18s ease;
+  }
+  .rlinks a::before { content: '↗'; font-size: 11px; }
+  .rlinks a:hover { color: #fff; border-color: var(--azure); background: rgba(74, 144, 255, 0.12); }
+
+  #panel-foot {
+    padding: 14px 34px 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    border-top: 1px solid var(--line);
+  }
+  #panel-nav { font-size: 12px; color: var(--muted); }
+  #panel-nav span { cursor: pointer; padding: 4px 6px; }
+  #panel-nav span:hover { color: #fff; }
+  #panel-close { font-size: 12.5px; font-weight: 700; color: var(--sky); border: 1.5px solid rgba(143, 176, 232, 0.45); border-radius: 999px; padding: 8px 20px; cursor: pointer; background: none; }
+  #panel-close:hover { color: #fff; border-color: var(--azure); }
+
+  /* ═══ CLASSIC ═══ */
+  #classic-mode { display: none; padding-top: 56px; }
+  #classic-mode.shown { display: block; }
+  .c-wrap { max-width: 860px; margin: 0 auto; padding: 44px 26px 80px; }
+  .c-hero { padding: 26px 0 40px; }
+  .c-hero .kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--sky); margin-bottom: 16px; }
+  .c-hero h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 800; line-height: 1.12; margin-bottom: 18px; max-width: 22ch; }
+  .c-hero .sub { font-style: italic; color: var(--muted); font-size: 15px; line-height: 1.65; max-width: 52ch; margin-bottom: 26px; }
+  .c-strip { display: inline-flex; flex-wrap: wrap; gap: 8px 28px; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 13px 24px; }
+  .c-strip .n { font-size: 19px; font-weight: 800; }
+  .c-strip .l { font-size: 10px; font-style: italic; color: var(--muted); }
+  .c-card { background: #fff; color: #1e2a44; border-radius: 22px; padding: 30px 32px; margin-bottom: 16px; }
+  .c-card h2 { font-size: 20px; font-weight: 800; color: var(--royal); margin-bottom: 4px; }
+  .c-card .dates { font-size: 12px; font-style: italic; color: #6b7690; margin-bottom: 14px; }
+  .c-card p { font-size: 14px; line-height: 1.7; color: #3a4763; margin-bottom: 12px; }
+  .c-card p:last-child { margin-bottom: 0; }
+  .c-card b { color: var(--royal); }
+  .c-card .cta { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--royal); cursor: pointer; }
+  .c-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 720px) { .c-grid { grid-template-columns: 1fr; } }
+  .c-mini { background: rgba(24, 40, 76, 0.5); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .c-mini h3 { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+  .c-mini .dates { font-size: 11px; font-style: italic; color: var(--muted); margin-bottom: 10px; }
+  .c-mini p { font-size: 12.5px; line-height: 1.6; color: rgba(220, 232, 255, 0.8); }
+  .c-mini b { color: var(--sky); }
+  .c-contact { text-align: center; padding: 44px 0 10px; }
+  .c-contact .cl { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .c-contact .cs { font-style: italic; color: var(--muted); font-size: 13.5px; margin-bottom: 22px; }
+  .c-contact a { display: inline-block; text-decoration: none; color: #fff; font-weight: 700; font-size: 14px; padding: 13px 32px; border-radius: 999px; background: linear-gradient(90deg, var(--royal), var(--azure)); transition: transform 0.2s ease; }
+  .c-contact a:hover { transform: translateY(-3px); }
+  .sec-label { font-size: 11px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; color: var(--sky); margin: 38px 0 14px 4px; }
+
+  /* ═══ HUB CARDS (overview esperienze, sempre visibili) ═══ */
+  .hubcard {
+    position: absolute; z-index: 4;
+    width: 205px;
+    background: rgba(12, 17, 34, 0.88);
+    border: 1px solid rgba(125, 160, 230, 0.22);
+    border-radius: 10px;
+    padding: 10px 13px 11px;
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform;
+    user-select: none;
+  }
+  .hubcard::after {
+    content: '▾';
+    position: absolute; top: 8px; right: 11px;
+    font-size: 11px; color: rgba(180, 200, 235, 0.5);
+  }
+  .hubcard.closed::after { content: '▸'; }
+  .hubcard.closed { width: auto; min-width: 130px; padding: 8px 30px 8px 13px; }
+  .hubcard.closed .hc-txt, .hubcard.closed .hc-kpi, .hubcard.closed .hc-badge { display: none; }
+  .hubcard .hc-name { font-size: 12.5px; font-weight: 800; color: var(--white); }
+  .hubcard .hc-role { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--sky); text-transform: uppercase; margin: 1px 0 5px; }
+  .hubcard .hc-txt { font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+  .hubcard .hc-kpi { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--green); margin-top: 6px; }
+  .hubcard.pn { border-color: rgba(255, 209, 102, 0.55); width: 225px; box-shadow: 0 0 26px rgba(255, 209, 102, 0.09); }
+  .hubcard.pn .hc-kpi { color: var(--gold); }
+  .hc-badge {
+    display: inline-block;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #0b1020; background: var(--gold);
+    border-radius: 999px; padding: 3px 10px; margin-bottom: 7px;
+  }
+
+  /* ═══ TOUR ═══ */
+  #tour-btn {
+    font-size: 12px; font-weight: 700; color: var(--gold);
+    background: rgba(255, 209, 102, 0.1);
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    border-radius: 999px; padding: 7px 16px; cursor: pointer; white-space: nowrap;
+  }
+  #tour-btn:hover { background: rgba(255, 209, 102, 0.2); }
+
+  #tourbar {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 7; display: none;
+    align-items: center; gap: 16px;
+    max-width: min(640px, 92vw);
+    background: rgba(10, 15, 30, 0.92);
+    border: 1px solid rgba(255, 209, 102, 0.35);
+    border-radius: 14px; padding: 13px 20px;
+  }
+  #tourbar.on { display: flex; }
+  #tour-cap { font-size: 12.5px; line-height: 1.5; color: rgba(225, 235, 255, 0.9); }
+  #tour-cap b { color: var(--gold); }
+  #tour-next, #tour-exit { flex-shrink: 0; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 7px 15px; cursor: pointer; }
+  #tour-next { color: #0b1020; background: var(--gold); border: none; }
+  #tour-exit { color: var(--muted); background: none; border: 1px solid rgba(140, 160, 200, 0.3); }
+
+  /* ═══ PROGRESS (discreto) ═══ */
+  #progress { font-size: 10.5px; color: var(--muted); white-space: nowrap; font-family: var(--mono); }
+  #progress b { color: var(--sky); font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) { #panel { animation: none; } #side { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<!-- ═══ TOPBAR ═══ -->
+<header id="topbar">
+  <span class="logo">diego branzaglia</span>
+  <div class="mode-toggle">
+    <button class="mode-btn on" id="btn-graph">Inside my head</button>
+    <button class="mode-btn" id="btn-classic">Classic view</button>
+  </div>
+  <input id="search" type="text" placeholder="Search a project (Enter)" aria-label="Search a project">
+  <span id="legend">
+    <span><span class="dot" style="background:#45c4b5"></span>AI workflow</span>
+    <span><span class="dot" style="background:#dfa75c"></span>project / output</span>
+    <span><span class="dot" style="background:#9b7ff5"></span>area</span>
+    <span><span class="star">★</span>favorites</span>
+  </span>
+  <button id="tour-btn">▶ take the tour</button>
+  <span id="progress">explored <b>0</b>/46</span>
+  <span id="topstats"><b>6</b> experiences · <b>46</b> projects · <b>3</b> national newspapers</span>
+</header>
+
+<!-- ═══ GRAPH ═══ -->
+<div id="graph-mode">
+  <canvas id="net"></canvas>
+  <div class="hint-bar" id="hint">a second brain: drag, zoom, click any neuron</div>
+
+  <!-- overview cards ancorate agli hub -->
+  <div id="hubcards">
+    <div class="hubcard pn" id="hc-pn">
+      <span class="hc-badge">start here →</span>
+      <div class="hc-name">papernest</div>
+      <div class="hc-role">SEO Manager · Nov 2025 → today</div>
+      <div class="hc-txt">Team of 7, 3 websites, cross-market projects (IT·ES·FR). The whole funnel, from the first click on Google to the signed customer.</div>
+      <div class="hc-kpi">+23.19% net margin YoY · 25 projects</div>
+    </div>
+    <div class="hubcard" id="hc-nucleus">
+      <div class="hc-name">Nucleus agency</div>
+      <div class="hc-role">SEO Strategist · 2023 / 2025</div>
+      <div class="hc-txt">Agency years: audits, migrations and omnichannel strategies for clients like Corriere della Sera and Mercedes.</div>
+      <div class="hc-kpi">one client: 82k → 154k clicks/mo</div>
+    </div>
+    <div class="hubcard" id="hc-sky">
+      <div class="hc-name">Sky TG24</div>
+      <div class="hc-role">Audience Development · 2022 / 2023</div>
+      <div class="hc-txt">News SEO at Italy's leading all-news channel, where ranking is decided in minutes.</div>
+      <div class="hc-kpi">Sanremo 2023: +88% unique users</div>
+    </div>
+    <div class="hubcard" id="hc-spreco">
+      <div class="hc-name">Sprecometro</div>
+      <div class="hc-role">Head of Digital · 2021 → today</div>
+      <div class="hc-txt">Food-waste app by the Waste Watcher Observatory (University of Bologna). My longest-running project.</div>
+      <div class="hc-kpi">+5,000 followers · 156 posts</div>
+    </div>
+    <div class="hubcard" id="hc-ied">
+      <div class="hc-name">IED Milano</div>
+      <div class="hc-role">Master, Digital Communication · 2021 / 2022</div>
+      <div class="hc-txt">Where I learned to build strategies: 7 projects, 2 with real clients.</div>
+    </div>
+    <div class="hubcard" id="hc-personal">
+      <div class="hc-name">Personal projects</div>
+      <div class="hc-role">Side quests · 2020 →</div>
+      <div class="hc-txt">A podcast, a TikTok algorithm experiment, a first strategy. Where the curiosity started.</div>
+    </div>
+  </div>
+
+  <div id="tourbar">
+    <span id="tour-cap"></span>
+    <button id="tour-next">next →</button>
+    <button id="tour-exit">exit</button>
+  </div>
+
+  <aside id="side">
+    <button id="side-toggle" aria-label="Toggle project index">☰</button>
+    <div id="side-head">Everything I built</div>
+    <div id="side-sub">The full index, because a graph is beautiful but a list is honest.</div>
+    <div id="side-list"></div>
+  </aside>
+</div>
+
+<!-- ═══ README PANEL ═══ -->
+<div id="panel-wrap" role="dialog" aria-modal="true">
+  <div id="panel">
+    <div id="panel-tab">
+      <span class="fdot" id="panel-fdot"></span>
+      <span id="panel-file"></span>
+      <span class="fav" id="panel-fav" style="display:none">★ favorite</span>
+    </div>
+    <div id="panel-scroll">
+      <h2 id="panel-title"></h2>
+      <p class="oneliner" id="panel-desc"></p>
+      <div id="panel-sections"></div>
+    </div>
+    <div id="panel-foot">
+      <span id="panel-nav"><span id="nav-prev">← prev</span> · <span id="nav-next">next →</span></span>
+      <button id="panel-close">close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CLASSIC ═══ -->
+<div id="classic-mode">
+  <div class="c-wrap">
+    <div class="c-hero">
+      <p class="kicker">Diego Branzaglia · SEO Manager · Barcelona</p>
+      <h1>I always wondered what was in people's heads.</h1>
+      <p class="sub">Now I know what people think, how they Google it... and how to build the machines that answer them. Welcome inside my head.</p>
+      <div class="c-strip">
+        <div><div class="n">+23.19%</div><div class="l">net margin YoY</div></div>
+        <div><div class="n">20+</div><div class="l">AI workflows live</div></div>
+        <div><div class="n">7</div><div class="l">people, 3 websites</div></div>
+      </div>
+    </div>
+
+    <p class="sec-label">Now</p>
+    <div class="c-card">
+      <h2>SEO Manager @ papernest</h2>
+      <p class="dates">Nov 2025 → today</p>
+      <p>I run SEO for the Italian market: three websites, a team of seven and the whole journey from the first click on Google to the signed customer.</p>
+      <p>When I took over, most of our acquisition depended on a single cluster of pages. It worked (a lot), but it created no real value for users... and I knew that sooner or later Google would come to the same conclusion. So one day I took a piece of paper and sketched a plan to diversify. That paper became ideas, the ideas became pages, and today those pages generate <b>58.63% of our monthly net margin</b>.</p>
+      <p>In the meantime, my team and I changed the way SEO work gets done: since December 2025 we have shipped <b>20+ AI workflows</b> for research, content, quality checks, outreach and technical monitoring, cutting repetitive tasks by 60/70% while raising the quality bar. Some of them are now used by our teams in France and Spain (which is the nicest compliment a workflow can get).</p>
+      <p>The result? Net margin <b>+23.19% year over year</b> (January to April). The first AI-built PR report was picked up by <b>Corriere della Sera, la Repubblica and ABC</b>... and many others.</p>
+      <span class="cta" id="c-to-graph">Want to see how I think? Explore the graph →</span>
+    </div>
+
+    <p class="sec-label">Before</p>
+    <div class="c-grid">
+      <div class="c-mini"><h3>Nucleus</h3><p class="dates">2023 / 2025</p><p>SEO Strategist in a Milan agency: 10+ technical audits, migrations and omnichannel strategies for clients like Corriere della Sera and Mercedes. One client went <b>from 82k to 154k monthly clicks</b>. I also trained journalists in SEO, which trained me in explaining complex things simply.</p></div>
+      <div class="c-mini"><h3>Sky TG24</h3><p class="dates">2022 / 2023</p><p>Audience Development for Sanremo 2023: over 150 pieces of content planned in less than a week, <b>+88% unique users</b> YoY. Everything revolves around SEO.</p></div>
+      <div class="c-mini"><h3>Sprecometro</h3><p class="dates">2021 / today</p><p>Head of Digital for a food-waste app by the University of Bologna: strategy from zero, <b>+5,000 followers</b>, 156 posts, 10 Meta campaigns and the website UI/UX.</p></div>
+    </div>
+
+    <div class="c-contact">
+      <p class="cl">Curious about what's under the hood?</p>
+      <p class="cs">the full tour, with the details I can't publish here, happens over a call</p>
+      <a href="mailto:diegobranzaglia@gmail.com">Write me</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════ DATA ════════════
+     type: 'w' = AI workflow (azzurro) · 'p' = project/output (verde)
+     star: preferiti (badge oro + link oro)
+     readme: { p, i, how[], r, links[] } — struttura README */
+
+  var C_W = '#45c4b5', C_P = '#dfa75c', C_GOLD = '#ffd166', C_AREA = '#9b7ff5', C_MICRO = '#8a93a8';
+
+  /* PN = hub papernest; tech/on/off/ai orbitano attorno a lui.
+     Gli altri hub sono esperienze passate, a sinistra/sotto. */
+  var PN = { name: 'papernest', x: 520, y: -20, px: 520, py: -20, vx: 0, vy: 0 };
+
+  var AREAS = {
+    tech: { name: 'SEO tech',      x:  265, y: -300, ringMin: 185, ringMax: 265 },
+    on:   { name: 'SEO on-page',   x:  800, y: -280, ringMin: 185, ringMax: 265 },
+    off:  { name: 'SEO off-page',  x:  280, y:  250, ringMin: 185, ringMax: 265 },
+    ai:   { name: 'AI automation', x:  790, y:  260, ringMin: 185, ringMax: 265 },
+    nucleus:  { name: 'Nucleus',    x: -560, y: -330, ringMin: 115, ringMax: 155, hub: true },
+    sky:      { name: 'Sky TG24',   x: -850, y:   60, ringMin: 110, ringMax: 145, hub: true },
+    spreco:   { name: 'Sprecometro',x: -560, y:  430, ringMin: 110, ringMax: 145, hub: true },
+    ied:      { name: 'IED',        x: -110, y:  620, ringMin: 100, ringMax: 135, hub: true },
+    personal: { name: 'Personal',   x: -160, y: -600, ringMin: 105, ringMax: 140, hub: true }
+  };
+
+  /* cross-link: i neuroni non sono un albero */
+  var CROSS = [
+    ['entnlp', 'checker'],     // NLP alimenta l'interlinking del checker
+    ['kgraph', 'entnlp'],      // entità ovunque
+    ['components', 'corrector'],
+    ['sentiment', 'reviews'],
+    ['constants', 'offers'],
+    ['papers', 'writing'],
+    ['updfor', 'compara'],
+    ['checker', 'offers'],
+    ['tiktokexp', 'tiktokse'],   // la curiosità del lockdown diventa progetto cliente
+    ['newsseo', 'updfor'],       // il mestiere news SEO → forensics sugli update
+    ['adi', 'sprecosocial'],     // la prima strategia → la strategia lunga
+    ['audits', 'auditspn'],      // lo stesso framework, due epoche
+    ['auditspn', 'crawl'],       // il framework audit → crawl forensics papernest
+    ['auditspn', 'kgraph'],      // wikidata nel framework → knowledge graph papernest
+    ['auditspn', 'jstax']        // il check JS del framework → la JS tax
+  ];
+
+  var PROJECTS = [
+
+  /* ─────────── SEO TECH ─────────── */
+  { id: 'crawl', area: 'tech', type: 'p', star: true,
+    name: 'crawl budget forensics', metric: '~30% recovered',
+    desc: 'why Google was burning a third of our crawl budget',
+    readme: {
+      p: 'Pages were slow to get indexed, yet the official analysis said crawl capacity was fine. It only counted indexed pages: with the non-indexed ones in the picture, Google was processing three times more noise than content.',
+      i: 'If Google spends its budget on noise instead of content, the budget exists but it is burned. Find the noise, prove it, kill it.',
+      how: [
+        '<b>Read the ignored report.</b> Dug into "crawled, currently not indexed" and found it full of static asset URLs carrying a deployment parameter.<span class="sub">The parameter changed at every deploy, so Google treated each asset as a brand new URL and re-downloaded it endlessly.</span>',
+        '<b>Benchmark the crawl mix.</b> Collected file-type crawl stats from comparable sites: an editorial site runs above 80% HTML. We were 31% JavaScript, 29% JSON and only 20% HTML.',
+        '<b>Find the capacity proof.</b> On the French site, 20k URLs sat in "discovered, currently not indexed": Google had found the links but postponed the crawl. If capacity were unlimited, it would crawl first and judge later.',
+        '<b>Bring evidence, not opinions.</b> Presented the full picture to the dev team: the parameter came from a skew-protection feature, and it was disabled.'
+      ],
+      r: 'Around <b>30% of crawl budget recovered</b>, on every website of the group, in every country.',
+      links: []
+    } },
+
+  { id: 'jstax', area: 'tech', type: 'p', star: true,
+    name: 'the JavaScript tax', metric: '52ms vs 1.8s',
+    desc: 'the number that reframed our rendering debate',
+    readme: {
+      p: 'Core Web Vitals regressions with no clear root cause after months of optimizations. The site kept getting treated, the disease kept not being found.',
+      i: 'Our content is feather-light, the app machinery is heavy. Stop optimizing the page, measure the boot.',
+      how: [
+        '<b>Main-thread breakdown.</b> A performance audit split the work the browser actually does: parsing our HTML and CSS took <b>52 milliseconds</b>. Evaluating and parsing our JavaScript took <b>1.8 seconds</b>.',
+        '<b>Name the problem.</b> I called that gap "the JS tax": the price every crawler and every user pays to assemble the page client-side. For each URL published, crawlers were fetching 3 to 10+ JSON files just to mount the content.',
+        '<b>Challenge the counter-analysis.</b> When the response time data looked healthy, I showed it was being averaged down by fast JSON/JS requests, while HTML alone took 545ms.',
+        '<b>Feed the roadmap.</b> The evidence entered the server-side rendering conversation with the product team, where it belonged.'
+      ],
+      r: 'Rendering priorities re-ordered around measured evidence. <b>52ms vs 1.8s</b> became the one-line argument that survived every meeting.',
+      links: []
+    } },
+
+  { id: 'aicrawl', area: 'tech', type: 'p', star: false,
+    name: 'AI crawler readiness', metric: 'all markets fixed',
+    desc: 'our pages were invisible to AI assistants',
+    readme: {
+      p: 'AI crawlers cannot render JavaScript. A behavior in our stack made the content of all our websites unreadable to them, in every country. In the AI search era, that is existential.',
+      i: 'If assistants cannot read you, you do not exist in their answers. Fix it before it costs visibility you cannot measure yet.',
+      how: [
+        '<b>Spot the behavior.</b> In December 2025 I noticed that content was served behind a JavaScript boot AI crawlers cannot execute.',
+        '<b>Map the blast radius.</b> Verified the issue applied to all websites, all countries: not a page bug, an architecture behavior.',
+        '<b>Coordinate the fix.</b> Escalated with evidence to the product team and followed the fix through.'
+      ],
+      r: 'All sites readable by AI crawlers. The kind of win you measure by what did <b>not</b> happen to your visibility.',
+      links: []
+    } },
+
+  { id: 'kgraph', area: 'tech', type: 'w', star: true,
+    name: 'knowledge graph engineering', metric: '4h → 30min',
+    desc: 'entities first, markup second (this site is the demo)',
+    readme: {
+      p: 'Our structured data was generic markup pasted on pages. Google’s NLP reasons in entities and relations, and our pages did not speak that language. Some markup was even risky: self-serving ratings hardcoded on every page.',
+      i: 'Treat every energy provider as an entity, not a keyword. Build the registry first, generate the markup from it, and visualize the whole thing as a graph so humans can audit it.',
+      how: [
+        '<b>Entity registry.</b> Every provider verified on Wikidata: legal name, founding date, parent organization, official URLs. One canonical @id per entity, identical on every page that references it.',
+        '<b>Disambiguation traps.</b> Mapped the cases where getting it wrong hurts: telling a subsidiary from its parent company (their sameAs point to different Wikidata entities), former company names, sub-brands.',
+        '<b>Template spec.</b> For each of the 11 page templates (provider page, offer page, contacts, guides...) a spec defines which Schema.org nodes it carries and how they chain: WebPage → Article → template node → provider entity → Wikidata.',
+        '<b>Generation workflow.</b> A skill reads any page, classifies its template, and writes the JSON-LD ready to paste, with a table explaining every property choice and a confidence score.',
+        '<b>The graph itself.</b> An interactive visualization shows entities connected to pages via links and mentions, so duplication and gaps are visible at a glance.<span class="sub">The website you are using right now is the personal version of that idea.</span>'
+      ],
+      r: 'Structured data production went <b>from 4 hours to 30 minutes per page</b>. Pilot live on a major provider: 35 URLs mapped, sitewide markup bugs found and specced for removal along the way.',
+      links: []
+    } },
+
+  { id: 'entnlp', area: 'tech', type: 'w', star: false,
+    name: 'entity extraction (Google NLP)', metric: 'confidence > 90',
+    desc: 'measuring how our pages are semantically connected',
+    readme: {
+      p: 'Interlinking and duplication were decided by feel. Across hundreds of URLs, near-duplicate pages were a silent risk and internal links did not follow meaning.',
+      i: 'Measure semantic connections with the same NLP technology Google uses, then let links and rewrites follow the data.',
+      how: [
+        '<b>Entity extraction.</b> The skill fetches two or more pages and extracts their entities via Google’s NLP, with salience scores.',
+        '<b>Duplication measurement.</b> It computes how much two contents overlap, both semantically and in entity coverage, and returns a duplication rate.',
+        '<b>Connection mapping.</b> The output table shows which pages talk about the same things, where coverage gaps are, and which links should exist.'
+      ],
+      r: 'Interlinking suggestions with <b>confidence above 90</b> and duplication surfaced before Google notices it. An extra safety layer against content cannibalization.',
+      links: []
+    } },
+
+  { id: 'updfor', area: 'tech', type: 'w', star: false,
+    name: 'core update forensics', metric: '5 markets, hours',
+    desc: 'who won and who lost, cluster by cluster',
+    readme: {
+      p: 'When a Google core update lands, understanding the impact took weeks of manual Search Console digging, separately for every market.',
+      i: 'Post-update panic is not analysis. Turn it into a classification problem and let a workflow do the counting.',
+      how: [
+        '<b>Site detection.</b> The workflow recognizes which website it is analyzing from the domain and applies the right cluster taxonomy (including market-specific clusters for Spain and the multi-vertical French site).',
+        '<b>URL classification.</b> Every URL is assigned to a content cluster and subcluster: bills, meters, providers, comparisons, tolls-free numbers and so on.',
+        '<b>Before/after comparison.</b> Clicks and impressions are compared across the update window, per cluster, producing a ranked table of winners and losers.'
+      ],
+      r: 'The May 2026 core update mapped <b>in a few hours across 5 markets</b>: it showed which clusters drove the +31% on the main site and which pages needed attention, while competitors were still guessing.',
+      links: []
+    } },
+
+  { id: 'auditspn', area: 'tech', type: 'p', star: true,
+    name: 'technical audit framework', metric: '200+ checks · 2 speeds',
+    desc: 'the audit playbook I brought with me from the agency years',
+    readme: {
+      p: 'Most audits on the market are a 60-page PDF nobody acts on: findings without owners, advice without evidence. I refused to work that way at the agency, and I refused again at papernest.',
+      i: 'One living framework, two speeds: a light audit for fast health checks, a deep audit for full diagnosis. Every finding arrives with its context, its fix, its proof and its owner.',
+      how: [
+        '<b>The map: 10 areas, 200+ checks.</b> Crawl budget, crawlability, trust dispersion, domain &amp; infrastructure, indexation, international indexation, on-page, performance, SERP visibility and trust building. Each area breaks into concrete cases: faceted navigation policies, redirect chains, canonicalization, orphan pages, hreflang sets, soft 404s, heading semantics, CWV (LCP/CLS/INP), JS coverage, sitemap hygiene, domain history and blacklists...',
+        '<b>Four layers per check.</b> The <b>context</b> (why it matters, readable by a non-SEO), the <b>issue template</b> (what was found), the <b>action</b> (exactly what to change), and an <b>authoritative source</b>, always: Google documentation, web.dev, W3C.',
+        '<b>Evidence, not opinions.</b> Every issue links to a data tab exported from the crawl: redirect chains, crawl depth with inlinks, sitemap errors, soft 404s, orphan pages, hreflang errors. Devs get the URL list, not just the advice.',
+        '<b>The audit IS the project plan.</b> Status, owner and priority on every row: the deliverable is a workable backlog.',
+        '<b>Enrichment &amp; automation.</b> Entity checks connected to <b>Wikidata</b>, data processed at scale with <b>SeoTools for Excel</b>. It also flagged early that generative AI crawlers do not render JavaScript.',
+        '<b>At papernest.</b> This framework is the lens behind the crawl budget forensics, the JavaScript tax and the AI crawler work you see in this cluster: same method, bigger stage.'
+      ],
+      r: 'Born at Nucleus (10+ audits for clients including <b>Corriere della Sera and Mercedes</b>), now the backbone of papernest technical SEO. The two nodes are connected: follow the line.',
+      links: []
+    } },
+
+  /* ─────────── SEO OFF-PAGE ─────────── */
+  { id: 'papers', area: 'off', type: 'w', star: true,
+    name: 'papers finder', metric: '2 angles + 10 analyses',
+    desc: 'original PR angles mined from open data and science',
+    readme: {
+      p: 'Every PR report needs an angle nobody else has. Finding one took days of manual research, and the best angles were the first thing sacrificed under deadline.',
+      i: 'Original angles hide in raw open datasets and scientific papers that journalists never have time to read. Send a machine to read them.',
+      how: [
+        '<b>Topic in, sources out.</b> Given a topic, the skill queries free APIs for open-source raw data and scientific papers related to it.',
+        '<b>Perspectives.</b> It returns a brief with two distinct editorial perspectives on the topic, grounded in the sources it found.',
+        '<b>Feasibility filter.</b> Alongside, ten feasible analyses: each one something we can actually compute from the data found, not a wish.',
+        '<b>Human gate.</b> We choose which analyses to run. The machine proposes, the editor disposes.'
+      ],
+      r: 'Together with the analysis builder, <b>-66% time</b> on the research phase of every report.',
+      links: []
+    } },
+
+  { id: 'analysis', area: 'off', type: 'w', star: false,
+    name: 'analysis builder', metric: 'parametric xlsx',
+    desc: 'living analyses where every number is traceable',
+    readme: {
+      p: 'Analyses were static snapshots: change one assumption and you rebuild everything by hand, with no trace of where numbers came from.',
+      i: 'Link every insight to its parameters via formulas, so the analysis is a living object instead of a photograph.',
+      how: [
+        '<b>From selection to spreadsheet.</b> The analyses chosen in the papers-finder step become a detailed xlsx, one sheet per analysis.',
+        '<b>Everything parametric.</b> All values are driven by adjustable parameters: change the assumption, every dependent insight updates.',
+        '<b>Audit trail.</b> Each analysis is linked to its data source, so any journalist (or lawyer) asking "where does this number come from?" gets an answer.'
+      ],
+      r: 'Fully auditable numbers, <b>-66% research time</b> (with papers finder), same analytical quality.',
+      links: []
+    } },
+
+  { id: 'writing', area: 'off', type: 'w', star: false,
+    name: 'writing pipeline', metric: '-33% writing time',
+    desc: 'from insights to final draft, with human gates',
+    readme: {
+      p: 'Writing a data-driven report takes days, and quality is the first casualty when you rush it.',
+      i: 'Split the writing into gates with human feedback built into each one. The machine drafts, the human directs.',
+      how: [
+        '<b>Grill stage.</b> A deep-dive brainstorming on the insights coming from the analysis: what is actually interesting, what needs re-running.',
+        '<b>Structure stage.</b> A second interrogation defines the report structure and which charts to include. Output: two files, one for text, one for charts.',
+        '<b>Parallel production.</b> A writing sub-skill drafts the text from the brief while a chart sub-skill renders the visuals with matplotlib.',
+        '<b>Compile and revise.</b> A sub-skill assembles the first draft, a human reviews it, and a final sub-skill applies the feedback.'
+      ],
+      r: '<b>-33% time</b> on report writing, while the final pass on content and syntax stays fully human.',
+      links: []
+    } },
+
+  { id: 'outreach', area: 'off', type: 'w', star: true,
+    name: 'outreach scoring', metric: 'Corriere · Repubblica · ABC',
+    desc: 'the right 25 journalists for every report, with the why attached',
+    readme: {
+      p: 'Choosing which journalists receive each report was slow, and biased toward the usual names. New relevant voices never entered the list.',
+      i: 'Score everyone with the same deterministic system, half from our database and half discovered from scratch, and keep the "why" attached to every pick.',
+      how: [
+        '<b>Two sources, one scale.</b> ~50% of candidates come from our publisher database, ~50% from fresh discovery, all scored 0-100 with symmetric evidence (no home advantage for known names).',
+        '<b>Enrichment via free APIs.</b> Email addresses retrieved and verified, domain authority attached, everything on free tiers.',
+        '<b>Traceability.</b> The final CSV carries a why_picked field on every row: the reasoning is part of the deliverable.',
+        '<b>Compounding database.</b> Every run feeds ~10 new qualified journalists back into the database.'
+      ],
+      r: 'Selection time cut by <b>50%</b>, and the whole pipeline (idea to submission) saving <b>46% of the time</b> at equal quality. First AI-built report picked up by <b>Corriere della Sera, la Repubblica and ABC</b>, plus many others.',
+      links: []
+    } },
+
+  /* ─────────── SEO ON-PAGE ─────────── */
+  { id: 'compara', area: 'on', type: 'p', star: true, group: true,
+    name: 'compara', metric: '58.63% of net margin',
+    desc: 'the diversification plan: why everything below was born',
+    readme: {
+      p: 'Most of our acquisition depended on a single cluster of pages. It worked (a lot), but it was an intermediary-style cluster with no real value for the user... and I knew that sooner or later Google would come to the same conclusion I had already reached.',
+      i: 'Stop depending on one fragile traffic source before it breaks. Build a portfolio of pages that answer real comparison questions with real data: if the user wins, Google follows.',
+      how: [
+        '<b>The piece of paper.</b> The whole plan was sketched by hand: five page families, each answering a different comparison intent, each powered by its own data pipeline.',
+        '<b>Offer pages</b> for people comparing specific tariffs.',
+        '<b>X vs Y</b> for people choosing between two providers.',
+        '<b>Review pages</b> for people who want to know what customers actually think.',
+        '<b>Vertical offers</b> for people filtering by price type.',
+        '<b>The bill simulator</b> for people who want a number, not an article.',
+        '<b>Then the machine.</b> Every family became pages, the pages became clicks, the clicks became customers. Explore the connected nodes for each project.'
+      ],
+      r: 'The new clusters now generate <b>58.63% of our monthly net margin</b>.',
+      links: []
+    } },
+
+  { id: 'offers', area: 'on', type: 'p', star: true, parent: 'compara',
+    name: 'offer pages', metric: '70+ live',
+    desc: 'tariff landing pages that cannot cannibalize each other',
+    readme: {
+      p: 'Energy tariff pages go stale fast and, as the cluster grows past 80 pages, they start competing with each other on the same queries.',
+      i: 'Differentiate before writing, and let official data keep every page honest and fresh.',
+      how: [
+        '<b>Keyword pre-analysis.</b> Before a single line is written, the pipeline cross-references target keywords against real Search Console data and reads every existing page (H2s, FAQs, internal links) to guarantee a unique angle. Output: a differentiation report approved by a human before generation starts.',
+        '<b>Price history module.</b> The first section of every page is a price trend chart built from official weekly market data, with cost estimates computed across every observed version of the tariff.',
+        '<b>Strict template generation.</b> Two HTML files per page (intro + body), no invented data, no layout deviation: tariff tables, contract conditions, competitor comparison, activation guide, FAQ.',
+        '<b>Quality gates.</b> A 4-gram deduplication scan across the whole cluster and an Italian proofreader pass run before delivery.'
+      ],
+      r: '<b>70+ pages live</b>: 920 clicks and 205k impressions in the last 3 months, mobile-first (mobile doubles desktop CTR).',
+      links: [{ t: 'example: NeN Dieci Luce', u: 'https://www.papernest.it/luce-gas/fornitori-energia-elettrica/nen/dieci-luce/' }]
+    } },
+
+  { id: 'xvsy', area: 'on', type: 'p', star: true, parent: 'compara',
+    name: 'X vs Y', metric: '60+ live',
+    desc: 'provider comparisons with zero adjectives',
+    readme: {
+      p: 'People genuinely search "Enel or Edison?" and the internet answers with opinions and affiliate bias.',
+      i: 'Answer with open data only: number of plans, reviews, discounts. No adjectives, just the comparison people are actually trying to do.',
+      how: [
+        '<b>Data scraping.</b> Objective comparison data pulled from open-source databases: electricity and gas plans offered, positive and negative review counts, discounts.',
+        '<b>Page system.</b> A layout designed for side-by-side comparison, generated for 60+ provider pairs.',
+        '<b>Interlinking component.</b> A JavaScript component links every provider X page from other provider X pages across the site, keeping the cluster tight.',
+        '<b>One-export refresh.</b> A skill takes a database export and regenerates every chart’s HTML, ready to paste into WordPress.'
+      ],
+      r: '<b>60+ pages live</b>: 838 clicks and 125k impressions in the last 3 months, with the top page ranking around position 4 on its money query.',
+      links: [
+        { t: 'example: Eni vs Enel', u: 'https://www.papernest.it/luce-gas/compara/eni-o-enel/' },
+        { t: 'interlinking component (page bottom)', u: 'https://www.papernest.it/luce-gas/fornitori-energia-elettrica/edison/numero-verde-contatti-assistenza/' }
+      ]
+    } },
+
+  { id: 'reviews', area: 'on', type: 'p', star: true, parent: 'compara',
+    name: 'review pages', metric: '+63.9% clicks',
+    desc: 'reviews built on real comments, not invented stars',
+    readme: {
+      p: 'Review pages built on invented star ratings help nobody, rank accordingly, and are one algorithm update away from being a liability.',
+      i: 'Real opinions already exist, scattered across social platforms. Collect them, measure them, show them verbatim.',
+      how: [
+        '<b>Social scraping.</b> Comments collected automatically from X, Reddit, YouTube and Facebook for each provider: hundreds of real customer opinions replacing hours of manual research.',
+        '<b>Clustering + sentiment.</b> Each comment is assigned to one of five thematic clusters (tariffs, support, app and billing, switching, reputation) and receives a positive/neutral/negative judgment with a written motivation.',
+        '<b>Scoring.</b> A weighted formula computes a score per cluster and an overall score out of 10, with a robustness correction for small samples. Every intermediate output is saved as an auditable file.',
+        '<b>Page generation.</b> Full review pages with circular score indicators, a live ranking across all analyzed providers, and 4-5 verbatim comments per section, color-coded by platform.',
+        '<b>Embeddable component.</b> A self-contained summary block (score, ranking, 3 real comments, link to the full review) embeddable on any other page of the site, always consistent with the full page because it comes from the same outputs.'
+      ],
+      r: '<b>+63.9% clicks</b>, +22.8% impressions, average position improved from 7.6 to 7 right after the revamp.',
+      links: [{ t: 'example: Illumia reviews', u: 'https://www.papernest.it/luce-gas/fornitori-energia-elettrica/illumia/recensioni/' }]
+    } },
+
+  { id: 'vertical', area: 'on', type: 'p', star: true, parent: 'compara',
+    name: 'vertical offers', metric: 'new cluster live',
+    desc: 'fixed price, variable price: cluster the official data',
+    readme: {
+      p: 'Searches for fixed-price and variable-price offers had no dedicated inventory answering them.',
+      i: 'The official national offers database already contains the answer: cluster it by price type and provider and give each combination a page.',
+      how: [
+        '<b>Scraping.</b> Bids pulled from the official open-source portal.',
+        '<b>Double clustering.</b> By bid type (fixed/variable) and by supplier, then supplier + bid type combinations.',
+        '<b>New components.</b> A layout designed specifically to display bid lists that change every two weeks.'
+      ],
+      r: 'A fresh cluster of unique inventory: <b>100 clicks and 46.5k impressions</b> in its first 3 months.',
+      links: [{ t: 'example: fixed price offers', u: 'https://www.papernest.it/luce-gas/compara/offerte-luce-gas/prezzo-fisso/' }]
+    } },
+
+  { id: 'simulator', area: 'on', type: 'p', star: true, parent: 'compara',
+    name: 'the bill simulator', metric: '14× clicks',
+    desc: 'built from scratch, outperformed the official tool',
+    readme: {
+      p: 'Users searching around bills want a number, not an article. The existing in-house comparison tool was underperforming on that intent.',
+      i: 'Rebuild it from scratch with search intent at the center instead of the product funnel, and let the numbers settle the argument.',
+      how: [
+        '<b>Same dynamics, different heart.</b> The simulator replicates the core mechanics of the existing comparator, but the page is designed for how people search, read and decide.',
+        '<b>Shipped by the SEO team.</b> Designed, built and published entirely by my team, from zero.'
+      ],
+      r: '<b>14× clicks and 30× impressions</b> versus the existing tool.',
+      links: [{ t: 'the simulator, live', u: 'https://www.papernest.it/luce-gas/compara/simulatore-bolletta-luce-gas/' }]
+    } },
+
+  { id: 'components', area: 'on', type: 'p', star: false,
+    name: 'component library', metric: '20+ components',
+    desc: 'AI-built components for visual content quality',
+    readme: {
+      p: 'More than 20 custom components (styled tables, callouts, step lists, comparison boxes) lived scattered across pages: invisible to the design team, hard to reuse for mine, impossible to keep consistent.',
+      i: 'One library to see them all, one skill to place any of them anywhere, pixel-identical to the tested original.',
+      how: [
+        '<b>The library.</b> All components collected in a single browsable file, built with AI to raise the visual quality of our content: the design team reviews one artifact instead of twenty URLs.',
+        '<b>The inserter.</b> A skill takes a component name and a page’s HTML, and embeds the component exactly where needed, byte-identical markup, respecting our WordPress constraints and design system.',
+        '<b>Team-proof.</b> Anyone on the team can ship a component in minutes: the skill handles the code, the human decides the where and why.'
+      ],
+      r: 'Visual content quality raised across the whole site with <b>zero markup drift</b>, and a shared vocabulary between SEO and design.',
+      links: [{ t: 'the library (GitHub)', u: 'https://github.com/teresa-monaco/papernest-seo-toolkit/blob/main/skills/component-inserter/library.html' }]
+    } },
+
+  { id: 'unique', area: 'on', type: 'w', star: false,
+    name: 'unique content finder', metric: '+10% quality',
+    desc: 'find what nobody says, then say it',
+    readme: {
+      p: 'Every provider article says exactly what every other provider article says. Google calls the difference "information gain", and almost nobody optimizes for it.',
+      i: 'Find the gap between what the supplier says, what competitors say, and what nobody says. That third space is ours.',
+      how: [
+        '<b>Extraction.</b> All text and headings pulled from our page.',
+        '<b>Supplier scan.</b> Every relevant page on the supplier’s official site read and extracted: H2s, FAQs, body text.',
+        '<b>Competitor scan.</b> The four main competitor pages analyzed: what do they add versus the official site? What is covered by everyone?',
+        '<b>Gap analysis.</b> Output: 5 to 10 unique angles, prioritized. First what the supplier does not say, then what nobody says, then what we can simply say better.'
+      ],
+      r: 'Around <b>+10% quality</b> on final articles, on the dimension Google explicitly rewards.',
+      links: []
+    } },
+
+  { id: 'distributor', area: 'on', type: 'p', star: false,
+    name: 'local distributor finder', metric: 'fewer wrong leads',
+    desc: 'type a ZIP code, get your grid operator',
+    readme: {
+      p: 'Users confuse their supplier with their grid distributor. They land on our pages with a distributor problem, call, and churn: wrong lead for us, wasted time for them.',
+      i: 'Give them the exact answer in one interaction, even when the answer means sending them somewhere else.',
+      how: [
+        '<b>One input.</b> The user types the ZIP code of their city.',
+        '<b>One output.</b> The local distributor and its phone number, instantly.'
+      ],
+      r: 'Unique content on the pages and <b>fewer unqualified leads</b> entering the funnel with the wrong problem.',
+      links: [{ t: 'the tool, live', u: 'https://www.papernest.it/luce-gas/test-7/' }]
+    } },
+
+  /* ─────────── AI AUTOMATION ─────────── */
+  { id: 'checker', area: 'ai', type: 'w', star: true,
+    name: 'page checker', metric: '~11h saved weekly',
+    desc: 'the quality layer: AI that writes needs AI that checks',
+    readme: {
+      p: 'AI-assisted volume becomes spam the moment quality control does not scale with it. Human review was the bottleneck: ~45 articles a week, each needing careful eyes on facts, language, links and mobile rendering.',
+      i: 'AI that writes needs AI that checks. Put a machine between copywriting and human review, and let humans judge only what the machine flags.',
+      how: [
+        '<b>Pillar 1: fact checking.</b> Every claim in the text is verified through in-depth research on reliable sources (official provider sites, the regulator). Errors are classified critical or moderate; uncertain claims are listed for human verification.',
+        '<b>Pillar 2: Italian &amp; syntax.</b> Sentence structure is compared against a benchmark corpus of articles written by professional Italian journalists (built from a database curated by the Italian Ministry of Culture). Sentences that deviate from natural Italian patterns get flagged.',
+        '<b>Pillar 3: AI writing check.</b> A double source of truth: our internal file of recurring AI writing errors, plus the public catalogue of AI writing signs. The checker hunts those patterns and marks what needs a human rewrite.',
+        '<b>Pillar 4: interlinking.</b> Based on our internal linking rules, a semantic similarity index proposes internal links with <b>confidence above 90</b>, each with SEO-optimized anchor text.',
+        '<b>Pillar 5: mobile UX.</b> The page is analyzed as rendered on a phone: walls of text, components overflowing horizontally, anything that reads fine on desktop and terrible in the real world.',
+        '<b>Output.</b> A single report: critical and moderate errors, claims to verify, interlinking ideas. The human reviewer starts from there instead of from zero.'
+      ],
+      r: 'About <b>15 minutes saved per article</b>. At ~45 articles a week, that is <b>~11 hours of review time</b> returned to the team, every single week.',
+      links: []
+    } },
+
+  { id: 'sentiment', area: 'ai', type: 'w', star: true,
+    name: 'sentiment analysis model', metric: 'adopted by growth',
+    desc: 'thousands of real comments, scored and auditable',
+    readme: {
+      p: 'Scoring thousands of customer comments about energy providers needs judgment, and judgment does not scale. Without it, review content is either shallow or fake.',
+      i: 'Cluster first, judge each comment with a written motivation, score with a weighted formula, and correct for sample size. Keep every intermediate output auditable.',
+      how: [
+        '<b>Clustering.</b> Each comment is assigned to one primary thematic cluster out of five: tariffs &amp; savings, customer support, app &amp; billing, activation &amp; switching, reputation &amp; transparency.',
+        '<b>Sentiment.</b> Every comment receives a positive/neutral/negative judgment toward the provider, with the motivation written down (no black-box votes).',
+        '<b>Scoring.</b> A weighted formula computes a score per cluster and an overall score out of 10, applying a robustness correction based on sample size, so a provider with 12 comments cannot beat one with 400 on noise.',
+        '<b>Audit trail.</b> Clustering export, per-comment sentiment file, cluster scores and overall score are all saved as files anyone can inspect.',
+        '<b>Downstream.</b> The scores feed the review pages, the embeddable summary components, and a live provider ranking page.'
+      ],
+      r: 'Adopted by the <b>growth team</b>, with components reused by our teams in <b>France and Spain</b>. The ranking it powers is public.',
+      links: [{ t: 'provider ranking, live', u: 'https://www.papernest.it/luce-gas/compara/classifica-recensioni-fornitori/' }]
+    } },
+
+  { id: 'constants', area: 'ai', type: 'w', star: false,
+    name: 'price constants automation', metric: '80h → 30min',
+    desc: '~7,000 offers repriced in half an hour',
+    readme: {
+      p: 'Around 7,000 electricity and gas offers change price every two weeks. Updating the price constants on the site took 2 people for a full week (80 hours), and still covered only part of the market.',
+      i: 'The source is an official export. The work is parsing, not judgment: automate all of it and spend the humans on decisions.',
+      how: [
+        '<b>Ingest.</b> The automation takes the official portal exports and our constants CSV as input.',
+        '<b>Update.</b> Every existing constant is repriced for active offers.',
+        '<b>Extend.</b> Offers we did not track yet are added automatically, with a constant created for every price tier the offer has.',
+        '<b>Deliver.</b> Output is a clean, import-ready CSV covering every price tier of every offer on the market.'
+      ],
+      r: 'From <b>80 hours to 30 minutes</b> per run, including the WordPress import, with full market coverage instead of partial.',
+      links: []
+    } },
+
+  { id: 'podium', area: 'ai', type: 'w', star: false,
+    name: 'best-offer podium updater', metric: 'days → 1 hour',
+    desc: 'six money pages refreshed every two weeks',
+    readme: {
+      p: 'The best-offer podiums on our six most important pages (by clicks and impressions) went stale between updates, and refreshing them took days of manual work.',
+      i: 'Machines extract and rebuild, one human picks the winners. Never let a comparison page lie about what the best offer is.',
+      how: [
+        '<b>Extract.</b> The skill pulls the current best deals from the official portal.',
+        '<b>Select.</b> It renders them in a file where a human selects the relevant ones (editorial judgment stays human).',
+        '<b>Regenerate.</b> The HTML of all six pages is rebuilt automatically with the new podium, ready to paste into WordPress.'
+      ],
+      r: 'From days of work to <b>1 hour on a Monday morning</b>, every two weeks.',
+      links: []
+    } },
+
+  { id: 'cleaner', area: 'ai', type: 'w', star: false,
+    name: '4xx link cleaner', metric: '60min → 10min',
+    desc: 'broken internal links, fixed with confidence scores',
+    readme: {
+      p: 'Internal links break every week as pages move and get deleted. Hunting them down and fixing them by hand ate an hour each time, forever.',
+      i: 'Match every broken link to its correct replacement with a confidence score, and only ask humans about the doubtful ones.',
+      how: [
+        '<b>Inputs.</b> A crawler export of 4xx errors plus a full export of the site content.',
+        '<b>Matching.</b> The skill finds which links inside article bodies return errors and proposes the correct replacement for each.',
+        '<b>Confidence gate.</b> Above 90% confidence the fix is applied automatically; below, it waits for human validation.',
+        '<b>Outputs.</b> Two files: a report of every change made, and a WordPress-ready import file that applies the corrections automatically.'
+      ],
+      r: 'From 1 hour to <b>10 minutes per week</b> of human time, most of it final review.',
+      links: []
+    } },
+
+  { id: 'corrector', area: 'ai', type: 'w', star: false,
+    name: 'HTML code corrector', metric: '4h → 1h per page',
+    desc: 'any agent’s HTML, translated into our WordPress dialect',
+    readme: {
+      p: 'HTML generated by different AI agents breaks in our WordPress setup in ten different creative ways: inline handlers, unsupported tags, selectors that silently fail.',
+      i: 'One gate that speaks our WordPress dialect, translating anything into components already tested and live.',
+      how: [
+        '<b>Input.</b> Code from any agent (Claude, Gemini, ChatGPT...).',
+        '<b>Translation.</b> The skill converts it into markup compatible with our WordPress version, replacing improvisation with components already proven on other pages.',
+        '<b>Guardrails.</b> Our platform constraints are encoded in the skill, so the same mistake can never happen twice.'
+      ],
+      r: 'Manual review and integration cut <b>from 4 hours to 1 per page</b>, and the human-error class removed entirely: every page looks and functions correctly at first import.',
+      links: [{ t: 'example page', u: 'https://www.papernest.it/luce-gas/fornitori-energia-elettrica/energit/numero-verde-contatti-assistenza/' }]
+    } },
+
+  /* ─────────── NUCLEUS (2023-2025) ─────────── */
+  { id: 'omnichannel', area: 'nucleus', type: 'p', star: false,
+    name: 'omnichannel growth', metric: '82k → 154k clicks/mo',
+    desc: 'one piece of content, five lives',
+    readme: {
+      p: 'A publisher client had solid content but siloed channels: the site, the socials and the newsletter lived separate lives, and organic traffic had plateaued around 82,000 clicks a month.',
+      i: 'One piece of content, five lives. Site and social should feed each other, not compete for the same editorial energy.',
+      how: [
+        '<b>The flow.</b> Designed a repeatable omnichannel circuit: the site publishes the article, Instagram summarizes it with graphics, YouTube goes deep on the why, TikTok cuts 10 vertical extracts from the YouTube video, the newsletter pushes the article to subscribers.',
+        '<b>Bidirectional traffic.</b> Socials pull audiences toward the site, the site deepens and retains them: visibility compounds instead of splitting.',
+        '<b>An operating playbook.</b> Delivered as a system the newsroom could run every week without me, not as a one-off campaign.'
+      ],
+      r: 'Monthly organic clicks grew <b>from 82,000 to 154,000</b>: +72,000 clicks a month, <b>+88%</b>.',
+      links: []
+    } },
+
+  { id: 'audits', area: 'nucleus', type: 'p', star: true,
+    name: 'technical audit framework', metric: '200+ checks · 2 speeds',
+    desc: 'a living audit playbook, from light checks to deep dives',
+    readme: {
+      p: 'Clients arrived with symptoms (traffic dropping, pages not indexing) and no diagnosis. And most audits on the market are a 60-page PDF nobody acts on: findings without owners, advice without evidence.',
+      i: 'Build the audit as a living framework, not a document: one playbook, two speeds (light audit for fast health checks, deep audit for full diagnosis), where every finding arrives with its context, its fix, its proof and its owner.',
+      how: [
+        '<b>The map: 10 areas, 200+ checks.</b> Crawl budget, crawlability, trust dispersion, domain &amp; infrastructure, indexation, international indexation, on-page, performance, SERP visibility and trust building. Each area breaks into concrete casistiche: faceted navigation policies, redirect chains, canonicalization, orphan pages, hreflang sets, soft 404s, heading semantics, CWV (LCP/CLS/INP), JS coverage, sitemap hygiene, domain history and blacklists...',
+        '<b>Four layers per check.</b> Every casistica ships with: the <b>context</b> (why it matters, written so a non-SEO can read it), the <b>issue template</b> (what was found, with real examples), the <b>action</b> (exactly what to change), and an <b>authoritative source</b>, always: Google documentation, web.dev, W3C. Recommendations are never "trust me".',
+        '<b>Evidence, not opinions.</b> Every issue links to a data tab exported from the crawl: redirect chains, crawl depth with inlinks, sitemap errors, soft 404s from Search Console, orphan pages, hreflang errors. The dev team gets the URL list, not just the advice.',
+        '<b>The audit IS the project plan.</b> Status, owner and priority fields on every row: the deliverable is a workable backlog, not a report to archive.',
+        '<b>Two speeds by design.</b> The light audit runs the highest-priority subset for a fast health check; the deep audit runs the full 200+ parameter pass, per sector (what kills a news site is not what kills an ecommerce).',
+        '<b>Enrichment &amp; automation.</b> Entity checks connected to <b>Wikidata</b>, and data pulled and processed at scale with <b>SeoTools for Excel</b> automations. The framework also flagged early that generative AI crawlers do not render JavaScript... written before it was a trending topic.'
+      ],
+      r: '<b>10+ audits</b> delivered across news, ecommerce and blogs, for clients including <b>Corriere della Sera and Mercedes</b>. And the framework followed me: it is the backbone of the technical work you see in the papernest cluster (follow the links from this node).',
+      links: []
+    } },
+
+  { id: 'tiktokse', area: 'nucleus', type: 'p', star: false,
+    name: 'TikTok as a search engine', metric: 'project lead',
+    desc: 'search optimization where Gen Z actually searches',
+    readme: {
+      p: 'Gen Z searches on TikTok before Google, and clients had zero presence on it as a search channel (and no idea it was one).',
+      i: 'Treat TikTok like a search engine: keyword research, content structure, technical optimization. No dancing required.',
+      how: [
+        '<b>In-house lead.</b> I ran the project inside the agency.',
+        '<b>Keyword analysis.</b> Research on how people actually search within TikTok, per client vertical.',
+        '<b>Content structure.</b> Defined how a video must be built to rank: keywords and the technical side of the format (not the graphics).',
+        '<b>Integration.</b> TikTok search became a standard module inside the clients’ omnichannel strategies.'
+      ],
+      r: null,
+      links: []
+    } },
+
+  { id: 'training', area: 'nucleus', type: 'p', star: false,
+    name: 'SEO training', metric: 'journalists + digital teams',
+    desc: 'teaching the search mindset, not the checklist',
+    readme: {
+      p: 'Journalists write for readers, not for how readers search. Digital teams had no shared SEO ground to build on.',
+      i: 'Teach the mindset, not the checklist: once you understand how people search, the rules explain themselves.',
+      how: [
+        '<b>Training sessions</b> for journalists and digital teams of client companies.',
+        '<b>Weekly internal sessions</b> on what was moving in SEO: Discover, structured data, AI.'
+      ],
+      r: 'Training journalists trained me back: it is where I learned to explain complex things simply.',
+      links: []
+    } },
+
+  /* ─────────── SKY TG24 (2022-2023) ─────────── */
+  { id: 'sanremo', area: 'sky', type: 'p', star: false,
+    name: 'Sanremo 2023', metric: '+88% unique users',
+    desc: '150+ contents planned in one week',
+    readme: {
+      p: 'Sanremo is the biggest media event in Italy: every newsroom in the country covers it, and the SEO battle is decided before the festival even starts.',
+      i: 'Plan like an engineer, publish like a newsroom: map the search demand in advance, so during the event you only execute.',
+      how: [
+        '<b>150+ contents</b> conceived in less than a week, distributed across almost a month of coverage.',
+        '<b>Daily trend monitoring</b> to define the ideal metadata and enter Google’s top results while the demand was peaking.',
+        '<b>Live editorial line</b> managed during the event, adjusting to what the country was actually searching.'
+      ],
+      r: '<b>+88% unique users</b> versus the previous edition.',
+      links: []
+    } },
+
+  { id: 'voice', area: 'sky', type: 'p', star: false,
+    name: 'Voice', metric: 'Gen Z in the room',
+    desc: 'product testing, SEO and tracking for a Gen Z platform',
+    readme: {
+      p: 'Sky was developing Voice, a product aimed at Gen Z... designed by rooms with very few Gen Z people in them.',
+      i: 'Sometimes being the youngest in the room is a qualification: I was the target.',
+      how: [
+        '<b>Testing loop.</b> Involved with the product team during the platform’s test phase, as a de facto target consultant.',
+        '<b>SEO &amp; tracking.</b> Worked on the search side and on the app tracking setup.',
+        '<b>Strategy contributions</b> on communication and monetization.'
+      ],
+      r: null,
+      links: []
+    } },
+
+  { id: 'newsseo', area: 'sky', type: 'p', star: false,
+    name: 'daily news SEO', metric: 'Trends → metadata',
+    desc: 'ranking decided in minutes, every day',
+    readme: {
+      p: 'In news SEO the ranking window opens and closes in minutes: publish late or with the wrong metadata and the traffic goes to someone else.',
+      i: 'Watch the demand in real time and hand the newsroom exactly what to publish, titled exactly how people search it.',
+      how: [
+        '<b>Google Trends, daily.</b> Real-time demand monitoring to define ideal metadata for ranking.',
+        '<b>Daily proposals</b> of SEO-driven content to the editorial team.',
+        '<b>Site transitions.</b> Competitor analysis and editorial reports during the website redesigns.'
+      ],
+      r: null,
+      links: []
+    } },
+
+  /* ─────────── SPRECOMETRO (2021-oggi) ─────────── */
+  { id: 'sprecosocial', area: 'spreco', type: 'p', star: false,
+    name: 'social & content', metric: '+5,000 followers',
+    desc: 'a communication strategy built from zero',
+    readme: {
+      p: 'A university spin-off app measuring food waste, with zero social presence and a scientific soul that does not translate easily into content.',
+      i: 'Turn the science into daily habits: long-term strategy first, then a steady editorial machine.',
+      how: [
+        '<b>Long-term strategy.</b> Designed the communication strategy from zero, then ran it.',
+        '<b>156 posts published</b>, with an editorial line following food-world trends.',
+        '<b>Brand collaborations</b> managed alongside the organic content.'
+      ],
+      r: '<b>+5,000 followers</b> grown on social.',
+      links: []
+    } },
+
+  { id: 'sprecoads', area: 'spreco', type: 'p', star: false,
+    name: 'Meta campaigns', metric: '10 campaigns · €5k',
+    desc: 'paid acquisition on a research budget',
+    readme: {
+      p: 'An academic project budget does not forgive wasted spend.',
+      i: 'Small budget, tight targeting, learn from every campaign.',
+      how: [
+        '<b>10 Meta campaigns</b> planned and optimized, €5,000 total budget.',
+        '<b>Objectives</b> split between app downloads and awareness for the food-waste mission.'
+      ],
+      r: null,
+      links: []
+    } },
+
+  { id: 'sprecoux', area: 'spreco', type: 'p', star: false,
+    name: 'website UI/UX', metric: 'design → live',
+    desc: 'the web face of the app',
+    readme: {
+      p: 'The app needed a web presence explaining the mission (halving food waste by 2030, UN SDG 12.3) to institutions, press and users.',
+      i: 'Design it around the one question every visitor has: how much food am I wasting?',
+      how: [
+        '<b>UI/UX of the website</b>, from structure to visual design.',
+        '<b>SEO/SEM</b> ongoing management of the online presence.'
+      ],
+      r: null,
+      links: []
+    } },
+
+  /* ─────────── IED (2021-2022) ─────────── */
+  { id: 'somatoline', area: 'ied', type: 'p', star: false, small: true,
+    name: 'Somatoline', metric: 'real client', desc: 'mental health, not body positivity',
+    readme: {
+      p: 'Somatoline (real client) wanted digital relevance with millennials.',
+      i: 'Everyone in beauty was doing body positivity. The underexploited macro-trend was mental health: millennials grew up inside a performance world (2001, 2008, 2020 crises) and psychological wellbeing was becoming mainstream.',
+      how: ['<b>My role:</b> analysis, concept development, strategy.', '<b>Deliverables:</b> research, campaign concept, full communication strategy.'],
+      r: null, links: []
+    } },
+  { id: 'acquarose', area: 'ied', type: 'p', star: false, small: true,
+    name: 'Acqua alle Rose', metric: 'real client', desc: 'one gesture, unchanged for 40 years',
+    readme: {
+      p: 'Acqua alle Rose (real client) wanted credibility with the 25-44 demographic.',
+      i: 'Comparing a 1979 ad with recent content, one element survived 40+ years: the gesture of applying the tonic. Post-pandemic millennials value rituals over instant gratification: the gesture became the campaign.',
+      how: ['<b>My role:</b> analysis, concept development, strategy.', '<b>Anchor:</b> the brand’s historicity, since 1867.'],
+      r: null, links: []
+    } },
+  { id: 'ferrari', area: 'ied', type: 'p', star: false, small: true,
+    name: 'Scuderia Ferrari', metric: 'exercise', desc: 'the Tifosi, finally at the center',
+    readme: {
+      p: 'Ferrari was losing passionate fans to competing brands and needed to retain historic supporters while engaging younger ones.',
+      i: 'In a world moving to gaming, streaming and social, the Scuderia underplayed the one thing that defines it: the Tifosi.',
+      how: ['<b>Concept:</b> an exclusive fan area with dedicated content and an integrated gaming section, built around the word Tifosi.', '<b>My role:</b> research, analysis, strategy, creative concept.'],
+      r: null, links: []
+    } },
+  { id: 'northface', area: 'ied', type: 'p', star: false, small: true,
+    name: 'The North Face', metric: 'exercise', desc: 'three pillars, from tech to urban',
+    readme: {
+      p: 'Position North Face as the technical-clothing leader while speaking to younger audiences.',
+      i: 'Three content pillars: #BETECH (the materials science), LifeTales (ordinary people in extraordinary stories), Urban (life as an everyday adventure, with a Milan-metro color collab).',
+      how: ['<b>My role:</b> pillar ideation, graphic design.'],
+      r: null, links: []
+    } },
+  { id: 'cameo', area: 'ied', type: 'p', star: false, small: true,
+    name: 'Cameo', metric: 'exercise', desc: 'desserts as memory machines',
+    readme: {
+      p: 'Cameo faced declining revenue as the market moved away from prepared products.',
+      i: 'Millennials do not want products, they want experiences that create memories.',
+      how: ['<b>Concept:</b> four personalities, four scenarios (Guglielmo Scilla, Valeria Angione, Edoardo Zaggia, il Milanese Imbruttito).', '<b>My role:</b> user and context analysis, insight, concept.'],
+      r: null, links: []
+    } },
+  { id: 'iliad', area: 'ied', type: 'p', star: false, small: true,
+    name: 'Iliad', metric: 'exercise', desc: 'irreverence, translated for two generations',
+    readme: {
+      p: 'Iliad wanted its irreverent TV personality translated into digital spaces.',
+      i: 'Truth as format: shareable truth-posts for Gen Z, recognizable personalities as a bridge for the older generations.',
+      how: ['<b>My role:</b> format ideation, graphic design, copywriting.'],
+      r: null, links: []
+    } },
+  { id: 'zurich', area: 'ied', type: 'p', star: false, small: true,
+    name: 'Zurich', metric: 'exercise', desc: 'a fake insurance with a real impact',
+    readme: {
+      p: 'Zurich asked for ironic, irreverent communication around their Gay Pride partnership.',
+      i: 'A satirical "homosexuality insurance": for every fake policy signed, Zurich would gift one year of real insurance coverage to an LGBT+ couple, substituting missing state support.',
+      how: ['<b>My role:</b> format ideation, copywriting.'],
+      r: null, links: []
+    } },
+
+  /* ─────────── PERSONAL (2020-) ─────────── */
+  { id: 'podcast', area: 'personal', type: 'p', star: false,
+    name: 'the podcast', metric: '2020 · 5 episodes',
+    desc: '"Fuori dalla giungla", recorded in my small room',
+    readme: {
+      p: 'The 2020 isolation, a small room, and a lot of questions about lives different from mine.',
+      i: 'Interview people whose stories nobody around me was telling.',
+      how: [
+        '<b>"Fuori dalla giungla"</b>: 5-6 episodes produced solo, from my room.',
+        '<b>Topics:</b> homosexuality in 2020, life as a cam girl, behind the lyrics (with the rapper Drimer).'
+      ],
+      r: 'Abandoned when work took over... but it taught me production, distribution and how hard audio grows.',
+      links: [{ t: 'listen on Spotify', u: 'https://open.spotify.com/show/1l8i1IYFes4oFmXhZNPM8Y' }]
+    } },
+
+  { id: 'tiktokexp', area: 'personal', type: 'p', star: false,
+    name: 'TikTok algorithm study', metric: 'lockdown experiment',
+    desc: 'ironic videos as a research method',
+    readme: {
+      p: 'Lockdown 2020: everyone was watching TikTok, almost nobody understood why the algorithm rewarded what it rewarded.',
+      i: 'Study it from the inside: publish, measure, iterate. The irony was the sugar, the algorithm was the medicine.',
+      how: [
+        '<b>A series of ironic videos</b> made with a friend, each one testing a different variable of the format.',
+        '<b>Creator Fund</b> as the scoreboard once it opened.'
+      ],
+      r: 'A few tens of euros earned (the ROI of curiosity) and an understanding of TikTok mechanics that later became a client project at Nucleus.',
+      links: []
+    } },
+
+  { id: 'adi', area: 'personal', type: 'p', star: false,
+    name: 'ADI Design Museum', metric: 'first strategy, approved',
+    desc: 'my first strategy, completely self-taught',
+    readme: {
+      p: 'The ADI Design Museum was launching and needed a social media strategy. I had never formally built one.',
+      i: 'Learn by shipping: build the full strategy as if I had done it a hundred times.',
+      how: [
+        '<b>Full social launch strategy</b>, self-taught, presented as a deck.',
+        '<b>Entered laterally</b> through a professional connection, into their existing campaign planning.'
+      ],
+      r: 'The proposal was <b>approved</b>, and several points were implemented by the client.',
+      links: []
+    } }
+  ];
+
+  var byId = {};
+  PROJECTS.forEach(function (p) { byId[p.id] = p; });
+
+  /* ════════════ GRAPH MODEL ════════════ */
+
+  var canvas = document.getElementById('net');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var CENTER = { x: 0, y: 10, px: 0, py: 10, vx: 0, vy: 0 };
+
+  Object.keys(AREAS).forEach(function (k) {
+    var a = AREAS[k];
+    a.key = k;
+    a.px = a.x; a.py = a.y; a.vx = 0; a.vy = 0;
+    a.exp = 1; a.target = 1; a.pinned = false;   // tutto aperto dall'inizio
+    a.children = PROJECTS.filter(function (p) { return p.area === k && !p.parent; });
+  });
+
+  var COMPARA = byId['compara'];
+  COMPARA.exp = 1; COMPARA.targetExp = 1; COMPARA.pinnedExp = false;
+  COMPARA.subChildren = PROJECTS.filter(function (p) { return p.parent === 'compara'; });
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* offsets sparsi come in un cervello: angoli casuali + rilassamento
+     anti-sovrapposizione (niente raggiera perfetta) */
+  function scatterOffsets(list, rMin, rMax) {
+    list.forEach(function (c) {
+      var ang = rnd(0, Math.PI * 2);
+      var ring = rnd(rMin * 0.7, rMax * 1.3);
+      c.ox = Math.cos(ang) * ring;
+      c.oy = Math.sin(ang) * ring * rnd(0.62, 0.95);
+      c.tw = rnd(0, Math.PI * 2);
+    });
+    /* rilassa: allontana i fratelli troppo vicini e chi è troppo sotto il parent */
+    var minD = Math.max(52, rMin * 0.55);
+    for (var it = 0; it < 60; it++) {
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        var dc = Math.hypot(a.ox, a.oy);
+        if (dc < rMin * 0.65) { var f = (rMin * 0.65) / (dc || 1); a.ox *= f; a.oy *= f; }
+        for (var j = i + 1; j < list.length; j++) {
+          var b = list[j];
+          var dx = b.ox - a.ox, dy = b.oy - a.oy;
+          var d = Math.hypot(dx, dy) || 1;
+          if (d < minD) {
+            var push = (minD - d) / 2 / d;
+            a.ox -= dx * push; a.oy -= dy * push;
+            b.ox += dx * push; b.oy += dy * push;
+          }
+        }
+      }
+    }
+  }
+
+  Object.keys(AREAS).forEach(function (k) {
+    var a = AREAS[k];
+    scatterOffsets(a.children, a.ringMin, a.ringMax);
+    a.children.forEach(function (c) { c.px = a.x + c.ox; c.py = a.y + c.oy; c.vx = 0; c.vy = 0; });
+  });
+  scatterOffsets(COMPARA.subChildren, 110, 150);
+  COMPARA.subChildren.forEach(function (c) { c.px = 0; c.py = 0; c.vx = 0; c.vy = 0; });
+
+  /* micro-neuroni decorativi: densità da second brain */
+  var MICRO = [];
+  (function () {
+    var anchors = PROJECTS.slice();
+    for (var i = 0; i < 70; i++) {
+      var an = anchors[Math.floor(Math.random() * anchors.length)];
+      var ang = rnd(0, Math.PI * 2), d = rnd(38, 95);
+      MICRO.push({
+        anchor: an,
+        dx: Math.cos(ang) * d, dy: Math.sin(ang) * d,
+        r: rnd(1.4, 2.6), tw: rnd(0, Math.PI * 2),
+        linked: Math.random() < 0.75,
+        buddy: Math.random() < 0.25 ? Math.max(0, i - 1) : -1
+      });
+    }
+  })();
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  /* home = posizione ideale; i nodi ci arrivano con una molla, ma restano trascinabili */
+  function homeOf(p) {
+    if (p.parent) {
+      var par = byId[p.parent];
+      return { x: par.px + p.ox * easeOut(COMPARA.exp), y: par.py + p.oy * easeOut(COMPARA.exp) };
+    }
+    var a = AREAS[p.area];
+    return { x: a.px + p.ox * easeOut(a.exp), y: a.py + p.oy * easeOut(a.exp) };
+  }
+
+  /* ════════════ VIEW ════════════ */
+
+  var HOME_VIEW = { x: 60, y: 20, k: 0.5 };
+  var view = { x: HOME_VIEW.x, y: HOME_VIEW.y, k: HOME_VIEW.k };
+  var goal = { x: HOME_VIEW.x, y: HOME_VIEW.y, k: HOME_VIEW.k };
+
+  function toScreen(x, y) { return { x: W / 2 + (x - view.x) * view.k, y: H / 2 + (y - view.y) * view.k }; }
+  function toWorld(sx, sy) { return { x: (sx - W / 2) / view.k + view.x, y: (sy - H / 2) / view.k + view.y }; }
+
+  /* ── filtro cluster: un'area accesa, il resto spento ── */
+  var filterKey = null;
+  var PN_AREAS = { tech: 1, on: 1, off: 1, ai: 1 };
+  function dimA(areaKey) { return (!filterKey || filterKey === areaKey) ? 1 : 0.14; }
+  function dimPN() { return !filterKey ? 1 : (PN_AREAS[filterKey] ? 0.85 : 0.14); }
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var before = toWorld(e.clientX, e.clientY);
+    goal.k = Math.min(3, Math.max(0.5, goal.k * (e.deltaY < 0 ? 1.14 : 0.877)));
+    view.k = goal.k;
+    var after = toWorld(e.clientX, e.clientY);
+    goal.x = view.x + (before.x - after.x); goal.y = view.y + (before.y - after.y);
+    view.x = goal.x; view.y = goal.y;
+  }, { passive: false });
+
+  var pinchD = 0;
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (pinchD > 0) { goal.k = Math.min(3, Math.max(0.5, goal.k * (d / pinchD))); view.k = goal.k; }
+      pinchD = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchD = 0; });
+
+  /* ════════════ SEMANTIC ZOOM ════════════ */
+
+  function updateExpansion() {
+    /* tutto sempre aperto: il grafo è un secondo cervello, non un menu */
+    Object.keys(AREAS).forEach(function (k) { AREAS[k].exp = 1; });
+    COMPARA.exp = 1;
+  }
+
+  function focusArea(a) {
+    Object.keys(AREAS).forEach(function (k) { AREAS[k].pinned = false; });
+    a.pinned = true;
+    goal.x = a.px; goal.y = a.py + 15; goal.k = Math.max(goal.k, 1.45);
+  }
+
+  function focusCompara() {
+    focusArea(AREAS.on);
+    COMPARA.pinnedExp = true;
+    goal.x = COMPARA.px; goal.y = COMPARA.py; goal.k = Math.max(goal.k, 1.9);
+  }
+
+  function unfocusAll() {
+    Object.keys(AREAS).forEach(function (k) { AREAS[k].pinned = false; });
+    COMPARA.pinnedExp = false;
+    goal.x = HOME_VIEW.x; goal.y = HOME_VIEW.y; goal.k = HOME_VIEW.k;
+  }
+
+  function focusPN() {
+    goal.x = PN.px; goal.y = PN.py; goal.k = 0.62;
+  }
+
+  /* ════════════ INTERACTION (drag + click) ════════════ */
+
+  var panning = false, dragNode = null, dragArea = null;
+  var lastMX = 0, lastMY = 0, moved = 0;
+  var hovered = null;
+
+  function visibleProjects() {
+    var out = [];
+    PROJECTS.forEach(function (p) {
+      if (p.parent) { if (AREAS.on.exp > 0.5 && COMPARA.exp > 0.35) out.push(p); }
+      else if (AREAS[p.area].exp > 0.35) out.push(p);
+    });
+    return out;
+  }
+
+  function hit(sx, sy) {
+    var w = toWorld(sx, sy);
+    var vis = visibleProjects();
+    for (var i = vis.length - 1; i >= 0; i--) {
+      var p = vis[i];
+      var r = p.group ? 22 : 15;
+      if (Math.hypot(w.x - p.px, w.y - p.py) < r) return { type: 'proj', ref: p };
+    }
+    if (Math.hypot(w.x - PN.px, w.y - PN.py) < 42) return { type: 'pn' };
+    for (var k in AREAS) {
+      var a = AREAS[k];
+      if (Math.hypot(w.x - a.px, w.y - a.py) < (a.hub ? 34 : 26)) return { type: 'area', ref: a };
+    }
+    if (Math.hypot(w.x - CENTER.px, w.y - CENTER.py) < 30) return { type: 'center' };
+    return null;
+  }
+
+  function pDown(x, y) {
+    moved = 0; lastMX = x; lastMY = y;
+    var h = hit(x, y);
+    if (h && h.type === 'proj') { dragNode = h.ref; }
+    else if (h && h.type === 'area') { dragArea = h.ref; }
+    else if (h && h.type === 'pn') { dragArea = PN; }
+    else panning = true;
+  }
+
+  function pMove(x, y) {
+    var dx = x - lastMX, dy = y - lastMY;
+    if (dragNode || dragArea || panning) moved += Math.abs(dx) + Math.abs(dy);
+    if (dragNode) {
+      var w = toWorld(x, y);
+      dragNode.px = w.x; dragNode.py = w.y; dragNode.vx = 0; dragNode.vy = 0;
+      // aggiorna l'offset così il nodo RESTA dove lo lasci
+      if (moved > 6) {
+        var par = dragNode.parent ? byId[dragNode.parent] : AREAS[dragNode.area];
+        var e = dragNode.parent ? easeOut(COMPARA.exp) : easeOut(AREAS[dragNode.area].exp);
+        if (e > 0.3) { dragNode.ox = (w.x - par.px) / e; dragNode.oy = (w.y - par.py) / e; }
+      }
+    } else if (dragArea) {
+      dragArea.px += dx / view.k; dragArea.py += dy / view.k;
+      dragArea.x = dragArea.px; dragArea.y = dragArea.py;
+    } else if (panning) {
+      view.x -= dx / view.k; view.y -= dy / view.k;
+      goal.x = view.x; goal.y = view.y;
+    } else {
+      hovered = hit(x, y);
+      canvas.style.cursor = hovered ? (moved ? 'grabbing' : 'pointer') : 'grab';
+    }
+    lastMX = x; lastMY = y;
+  }
+
+  function pUp(x, y) {
+    var wasDrag = moved > 6;
+    var dn = dragNode, da = dragArea;
+    dragNode = null; dragArea = null; panning = false;
+    if (wasDrag) return;
+    var h = hit(x, y);
+    if (!h) return;
+    if (h.type === 'center') { unfocusAll(); return; }
+    if (h.type === 'pn') { focusPN(); return; }
+    if (h.type === 'area') { h.ref.pinned ? unfocusAll() : focusArea(h.ref); return; }
+    var p = h.ref;
+    if (p.group) { focusCompara(); openPanel(p); }
+    else openPanel(p);
+  }
+
+  canvas.addEventListener('mousedown', function (e) { pDown(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', function (e) { if (graphOn) pMove(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', function (e) { if (graphOn) pUp(e.clientX, e.clientY); });
+  canvas.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { var t = e.touches[0]; pDown(t.clientX, t.clientY); } }, { passive: true });
+  canvas.addEventListener('touchmove', function (e) { if (e.touches.length === 1) { var t = e.touches[0]; pMove(t.clientX, t.clientY); e.preventDefault(); } }, { passive: false });
+  canvas.addEventListener('touchend', function (e) { var t = e.changedTouches[0]; pUp(t.clientX, t.clientY); });
+
+  /* ════════════ README PANEL ════════════ */
+
+  var panelWrap = document.getElementById('panel-wrap');
+  var currentProj = null;
+
+  function openPanel(p) {
+    currentProj = p;
+    var col = p.type === 'w' ? C_W : C_P;
+    document.getElementById('panel-fdot').style.background = col;
+    document.getElementById('panel-file').textContent = AREAS[p.area].name.toLowerCase().replace(/ /g, '-') + '/' + p.id + '/README.md';
+    document.getElementById('panel-fav').style.display = p.star ? 'inline' : 'none';
+    document.getElementById('panel-title').textContent = p.name;
+    document.getElementById('panel-desc').textContent = p.desc;
+
+    var r = p.readme;
+    var html = '';
+    html += '<div class="rsec"><div class="rh">Problem</div><p>' + r.p + '</p></div>';
+    html += '<div class="rsec"><div class="rh">Idea</div><p>' + r.i + '</p></div>';
+    html += '<div class="rsec"><div class="rh">How it works</div><ol>';
+    r.how.forEach(function (step) { html += '<li>' + step + '</li>'; });
+    html += '</ol></div>';
+    if (r.r) html += '<div class="rsec res"><div class="rh">Results</div><p>' + r.r + '</p></div>';
+    if (r.links && r.links.length) {
+      html += '<div class="rsec"><div class="rh">Links</div><div class="rlinks">';
+      r.links.forEach(function (l) { html += '<a href="' + l.u + '" target="_blank" rel="noopener">' + l.t + '</a>'; });
+      html += '</div></div>';
+    }
+    document.getElementById('panel-sections').innerHTML = html;
+    document.getElementById('panel-scroll').scrollTop = 0;
+    panelWrap.classList.add('open');
+    markSidebar(p.id);
+    explored.add(p.id);
+    document.querySelector('#progress b').textContent = explored.size;
+  }
+
+  var explored = new Set();
+
+  function closePanel() { panelWrap.classList.remove('open'); currentProj = null; markSidebar(null); }
+  document.getElementById('panel-close').addEventListener('click', closePanel);
+  panelWrap.addEventListener('click', function (e) { if (e.target === panelWrap) closePanel(); });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePanel();
+    if (!currentProj) return;
+    if (e.key === 'ArrowRight') navPanel(1);
+    if (e.key === 'ArrowLeft') navPanel(-1);
+  });
+
+  function flatOrder() {
+    var out = [];
+    ['tech', 'on', 'off', 'ai', 'nucleus', 'sky', 'spreco', 'ied', 'personal'].forEach(function (k) {
+      AREAS[k].children.forEach(function (p) {
+        out.push(p);
+        if (p.group) COMPARA.subChildren.forEach(function (s) { out.push(s); });
+      });
+    });
+    return out;
+  }
+
+  function navPanel(dir) {
+    var order = flatOrder();
+    var i = order.indexOf(currentProj);
+    openPanel(order[(i + dir + order.length) % order.length]);
+  }
+  document.getElementById('nav-prev').addEventListener('click', function () { navPanel(-1); });
+  document.getElementById('nav-next').addEventListener('click', function () { navPanel(1); });
+
+  /* ════════════ SIDEBAR ════════════ */
+
+  var sideList = document.getElementById('side-list');
+
+  function sideItem(p, sub) {
+    var it = document.createElement('div');
+    it.className = 's-item' + (sub ? ' sub' : '');
+    it.id = 'si-' + p.id;
+    var col = p.type === 'w' ? C_W : C_P;
+    it.innerHTML = '<span class="nm"><span class="tdot" style="background:' + col + '"></span>' +
+      (p.star ? '<span class="fav">★</span>' : '') +
+      '<span class="txt">' + p.name + '</span></span><span class="m">' + p.metric + '</span>';
+    it.addEventListener('click', function () {
+      if (p.parent || p.group) { focusCompara(); } else { focusArea(AREAS[p.area]); }
+      openPanel(p);
+    });
+    return it;
+  }
+
+  function sideBanner(txt, gold, onclick) {
+    var b = document.createElement('div');
+    b.className = 'sg-head';
+    b.style.cssText = 'font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; padding-top:16px;' + (gold ? 'color:#ffd166;' : 'color:#9b7ff5;');
+    b.innerHTML = '<span>' + txt + '</span>';
+    if (onclick) b.addEventListener('click', onclick);
+    sideList.appendChild(b);
+  }
+
+  var sideHeads = {};
+
+  function sideGroup(k, indentHead) {
+    var a = AREAS[k];
+    var head = document.createElement('div');
+    head.className = 'sg-head';
+    if (indentHead) head.style.paddingLeft = '16px';
+    var tot = a.children.length + (k === 'on' ? COMPARA.subChildren.length : 0);
+    head.innerHTML = '<span>' + a.name + '</span><span class="cnt">' + tot + '</span>';
+    sideHeads[k] = head;
+    /* click = filtra il cluster (evidenzia lui, spegne il resto); riclick = vista completa */
+    head.addEventListener('click', function () {
+      if (filterKey === k) {
+        filterKey = null;
+        head.classList.remove('active');
+      } else {
+        filterKey = k;
+        Object.keys(sideHeads).forEach(function (kk) { sideHeads[kk].classList.remove('active'); });
+        head.classList.add('active');
+        focusArea(a);
+      }
+    });
+    sideList.appendChild(head);
+    a.children.forEach(function (p) {
+      sideList.appendChild(sideItem(p, false));
+      if (p.group) COMPARA.subChildren.forEach(function (s) { sideList.appendChild(sideItem(s, true)); });
+    });
+  }
+
+  sideBanner('★ papernest · now', true, function () { focusPN(); });
+  ['tech', 'on', 'off', 'ai'].forEach(function (k) { sideGroup(k, true); });
+  sideBanner('before papernest', false, null);
+  ['nucleus', 'sky', 'spreco', 'ied', 'personal'].forEach(function (k) { sideGroup(k, false); });
+
+  function markSidebar(id) {
+    document.querySelectorAll('.s-item.hit').forEach(function (el) { el.classList.remove('hit'); });
+    if (id) {
+      var el = document.getElementById('si-' + id);
+      if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'nearest' }); }
+    }
+  }
+
+  var side = document.getElementById('side');
+  document.getElementById('side-toggle').addEventListener('click', function () { side.classList.toggle('closed'); });
+  if (W < 900) side.classList.add('closed');
+
+  /* ════════════ SEARCH ════════════ */
+
+  document.getElementById('search').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var q = this.value.trim().toLowerCase();
+    if (!q) return;
+    var found = PROJECTS.find(function (p) { return (p.name + ' ' + p.desc + ' ' + p.metric).toLowerCase().indexOf(q) >= 0; });
+    if (found) {
+      setMode(true);
+      if (found.parent || found.group) focusCompara(); else focusArea(AREAS[found.area]);
+      openPanel(found);
+    }
+  });
+
+  /* ════════════ MODE ════════════ */
+
+  var graphOn = true;
+  var btnG = document.getElementById('btn-graph');
+  var btnC = document.getElementById('btn-classic');
+  var graphMode = document.getElementById('graph-mode');
+  var classicMode = document.getElementById('classic-mode');
+
+  function setMode(graph) {
+    graphOn = graph;
+    btnG.classList.toggle('on', graph);
+    btnC.classList.toggle('on', !graph);
+    graphMode.classList.toggle('hidden', !graph);
+    classicMode.classList.toggle('shown', !graph);
+    document.body.style.overflow = graph ? 'hidden' : '';
+    if (!graph) { closePanel(); window.scrollTo(0, 0); }
+  }
+
+  btnG.addEventListener('click', function () { setMode(true); });
+  btnC.addEventListener('click', function () { setMode(false); });
+  document.getElementById('c-to-graph').addEventListener('click', function () { setMode(true); });
+  setMode(true);
+
+  /* ════════════ HUB CARDS ════════════ */
+
+  var CARD_DEFS = [
+    { k: 'pn',       el: document.getElementById('hc-pn'),       ref: PN,             ox: -270, oy: 55 },
+    { k: 'nucleus',  el: document.getElementById('hc-nucleus'),  ref: AREAS.nucleus,  ox: -235, oy: -105 },
+    { k: 'sky',      el: document.getElementById('hc-sky'),      ref: AREAS.sky,      ox: -240, oy: -35 },
+    { k: 'spreco',   el: document.getElementById('hc-spreco'),   ref: AREAS.spreco,   ox: -230, oy: 25 },
+    { k: 'ied',      el: document.getElementById('hc-ied'),      ref: AREAS.ied,      ox: 25,   oy: 30 },
+    { k: 'personal', el: document.getElementById('hc-personal'), ref: AREAS.personal, ox: 20,   oy: -130 }
+  ];
+
+  function positionCards() {
+    var fade = view.k > 1.5 ? Math.max(0, 1 - (view.k - 1.5) / 0.5) : 1;
+    CARD_DEFS.forEach(function (c) {
+      var s = toScreen(c.ref.px, c.ref.py);
+      var dim = c.k === 'pn' ? dimPN() : dimA(c.k);
+      var op = fade * Math.max(0.18, dim);
+      c.el.style.transform = 'translate(' + Math.round(s.x + c.ox) + 'px,' + Math.round(s.y + c.oy) + 'px)';
+      c.el.style.opacity = op;
+      c.el.style.pointerEvents = op < 0.2 ? 'none' : 'auto';
+    });
+  }
+
+  /* card richiudibili E trascinabili: click = apri/chiudi, drag = sposta
+     (così se una card copre dei nodi, la sposti o la chiudi) */
+  CARD_DEFS.forEach(function (c) {
+    var cd = null, cMoved = 0;
+    c.el.addEventListener('mousedown', function (e) {
+      e.stopPropagation();
+      cd = { x: e.clientX, y: e.clientY }; cMoved = 0;
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!cd) return;
+      var dx = e.clientX - cd.x, dy = e.clientY - cd.y;
+      cMoved += Math.abs(dx) + Math.abs(dy);
+      c.ox += dx; c.oy += dy;
+      cd = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', function () {
+      if (!cd) return;
+      if (cMoved < 5) c.el.classList.toggle('closed');
+      cd = null;
+    });
+    c.el.addEventListener('touchstart', function (e) {
+      e.stopPropagation();
+      var t = e.touches[0];
+      cd = { x: t.clientX, y: t.clientY }; cMoved = 0;
+    }, { passive: true });
+    c.el.addEventListener('touchmove', function (e) {
+      if (!cd) return;
+      var t = e.touches[0];
+      var dx = t.clientX - cd.x, dy = t.clientY - cd.y;
+      cMoved += Math.abs(dx) + Math.abs(dy);
+      c.ox += dx; c.oy += dy;
+      cd = { x: t.clientX, y: t.clientY };
+      e.preventDefault();
+    }, { passive: false });
+    c.el.addEventListener('touchend', function () {
+      if (!cd) return;
+      if (cMoved < 5) c.el.classList.toggle('closed');
+      cd = null;
+    });
+  });
+
+  /* ════════════ TOUR ════════════ */
+
+  var TOUR = [
+    { x: function(){ return PN.px; }, y: function(){ return PN.py; }, k: 0.6,
+      c: '<b>papernest, today.</b> SEO Manager since Nov 2025: a team of 7, 3 websites, the whole funnel. This is the biggest room in my head: 25 projects across tech, on-page, off-page and AI automation.' },
+    { x: function(){ return AREAS.on.px; }, y: function(){ return AREAS.on.py; }, k: 1.35,
+      c: '<b>The diversification bet.</b> We depended on one traffic source. I sketched a plan on paper: today those pages make 58.63% of our monthly net margin. The gold links are my favorite projects.' },
+    { x: function(){ return AREAS.ai.px; }, y: function(){ return AREAS.ai.py; }, k: 1.35,
+      c: '<b>AI automation.</b> 20+ workflows in production: AI does the volume, humans guard the quality. Constants updates went from 80 hours to 30 minutes.' },
+    { x: function(){ return AREAS.off.px; }, y: function(){ return AREAS.off.py; }, k: 1.35,
+      c: '<b>Off-page.</b> A full AI pipeline from idea to journalist outreach: the first report built this way was picked up by Corriere della Sera, la Repubblica and ABC.' },
+    { x: function(){ return AREAS.nucleus.px; }, y: function(){ return AREAS.nucleus.py; }, k: 1.15,
+      c: '<b>Before: Nucleus.</b> The agency years, 2023-2025. Audits, migrations and one omnichannel strategy that took a client from 82k to 154k monthly clicks.' },
+    { x: function(){ return AREAS.sky.px; }, y: function(){ return AREAS.sky.py; }, k: 1.15,
+      c: '<b>Sky TG24.</b> News SEO, where ranking is decided in minutes. Sanremo 2023: 150+ contents planned in a week, +88% unique users.' },
+    { x: function(){ return AREAS.spreco.px; }, y: function(){ return AREAS.spreco.py; }, k: 1.15,
+      c: '<b>Sprecometro.</b> My longest-running project: a food-waste app by the University of Bologna. Strategy, socials, campaigns, website.' },
+    { x: function(){ return AREAS.ied.px; }, y: function(){ return AREAS.ied.py; }, k: 1.15,
+      c: '<b>IED Milano.</b> Where I learned to build strategies: 7 projects, 2 with real clients (Somatoline, Acqua alle Rose).' },
+    { x: function(){ return AREAS.personal.px; }, y: function(){ return AREAS.personal.py; }, k: 1.15,
+      c: '<b>Where it started.</b> A lockdown podcast, a TikTok algorithm experiment, a first self-taught strategy. Curiosity first, job titles later.' },
+    { x: function(){ return HOME_VIEW.x; }, y: function(){ return HOME_VIEW.y; }, k: 0.5,
+      c: '<b>That’s the map.</b> Now explore freely: every node opens a README with problem, idea, solution and results. Start from the gold stars.' }
+  ];
+
+  var tourIdx = -1;
+  var tourbar = document.getElementById('tourbar');
+  var hintEl = document.getElementById('hint');
+
+  function tourStep(i) {
+    if (i >= TOUR.length) { tourEnd(); return; }
+    tourIdx = i;
+    var s = TOUR[i];
+    goal.x = s.x(); goal.y = s.y(); goal.k = s.k;
+    document.getElementById('tour-cap').innerHTML = s.c;
+    document.getElementById('tour-next').textContent = (i === TOUR.length - 1) ? 'finish' : 'next →';
+    tourbar.classList.add('on');
+    hintEl.style.display = 'none';
+    closePanel();
+  }
+
+  function tourEnd() {
+    tourIdx = -1;
+    tourbar.classList.remove('on');
+    hintEl.style.display = '';
+    unfocusAll();
+  }
+
+  document.getElementById('tour-btn').addEventListener('click', function () { setMode(true); tourStep(0); });
+  document.getElementById('tour-next').addEventListener('click', function () { tourStep(tourIdx + 1); });
+  document.getElementById('tour-exit').addEventListener('click', tourEnd);
+
+  /* ════════════ RENDER ════════════ */
+
+  function hexA(hex, a) {
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  var tick = 0;
+
+  function springTo(p) {
+    if (p === dragNode) return;
+    var h = homeOf(p);
+    var wob = reduced ? 0 : 2.2;
+    var hx = h.x + Math.sin(tick * 0.011 + (p.tw || 0)) * wob;
+    var hy = h.y + Math.cos(tick * 0.009 + (p.tw || 0) * 1.7) * wob;
+    p.vx = (p.vx + (hx - p.px) * 0.085) * 0.72;
+    p.vy = (p.vy + (hy - p.py) * 0.085) * 0.72;
+    p.px += p.vx; p.py += p.vy;
+  }
+
+  function drawStar(x, y, r) {
+    ctx.fillStyle = C_GOLD;
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var ang = -Math.PI / 2 + i * Math.PI / 5;
+      var rr = i % 2 === 0 ? r : r * 0.45;
+      ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* nodo flat stile Obsidian: solo il punto, hover = leggero alone */
+  function node(x, y, r, color, hov) {
+    if (hov) {
+      var glow = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+      glow.addColorStop(0, hexA(color, 0.3));
+      glow.addColorStop(1, hexA(color, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = hov ? '#ffffff' : color;
+    ctx.beginPath(); ctx.arc(x, y, hov ? r * 1.15 : r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function label(x, y, txt, fs, weight, color) {
+    ctx.font = weight + ' ' + fs + 'px "Poppins","Century Gothic",sans-serif';
+    ctx.textAlign = 'center';
+    var w = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(8, 12, 24, 0.72)';
+    ctx.fillRect(x - w / 2 - 5, y - fs, w + 10, fs + 5);
+    ctx.fillStyle = color;
+    ctx.fillText(txt, x, y);
+  }
+
+  function link(x1, y1, x2, y2, color, alpha, width, dash) {
+    ctx.strokeStyle = hexA(color, alpha);
+    ctx.lineWidth = width || 1;
+    if (dash) ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    if (dash) ctx.setLineDash([]);
+  }
+
+  function draw() {
+    if (graphOn) {
+      tick += reduced ? 0 : 1;
+      view.x += (goal.x - view.x) * 0.1;
+      view.y += (goal.y - view.y) * 0.1;
+      view.k += (goal.k - view.k) * 0.1;
+
+      updateExpansion();
+      PROJECTS.forEach(springTo);
+
+      ctx.fillStyle = '#0b0e18';
+      ctx.fillRect(0, 0, W, H);
+
+      var sc = toScreen(CENTER.px, CENTER.py);
+      var spn = toScreen(PN.px, PN.py);
+
+      /* ── links: grigi e sottili, stile Obsidian ── */
+      /* centro → papernest (dorato, l'invito) e centro → hub passati */
+      link(sc.x, sc.y, spn.x, spn.y, C_GOLD, 0.3 * dimPN(), 1.4);
+      Object.keys(AREAS).forEach(function (k) {
+        var a = AREAS[k];
+        var dA = dimA(k);
+        var s = toScreen(a.px, a.py);
+        if (a.hub) link(sc.x, sc.y, s.x, s.y, C_MICRO, 0.2 * dA, 1);
+        else link(spn.x, spn.y, s.x, s.y, C_MICRO, 0.24 * dA, 1);
+        a.children.forEach(function (p) {
+          var ps = toScreen(p.px, p.py);
+          var isH = hovered && hovered.type === 'proj' && hovered.ref === p;
+          if (p.star) link(s.x, s.y, ps.x, ps.y, C_GOLD, (isH ? 0.65 : 0.32) * dA, 1.2);
+          else link(s.x, s.y, ps.x, ps.y, C_MICRO, (isH ? 0.55 : 0.17) * dA, 1);
+        });
+      });
+      var cs = toScreen(COMPARA.px, COMPARA.py);
+      COMPARA.subChildren.forEach(function (p) {
+        var ps = toScreen(p.px, p.py);
+        var isH = hovered && hovered.type === 'proj' && hovered.ref === p;
+        link(cs.x, cs.y, ps.x, ps.y, C_GOLD, (isH ? 0.65 : 0.32) * dimA('on'), 1.2);
+      });
+
+      /* cross-link tra aree: il cervello non è un albero */
+      CROSS.forEach(function (c) {
+        var a = byId[c[0]], b = byId[c[1]];
+        var sa = toScreen(a.px, a.py), sb = toScreen(b.px, b.py);
+        var isH = hovered && hovered.type === 'proj' && (hovered.ref === a || hovered.ref === b);
+        var dC = Math.max(dimA(a.area), dimA(b.area));
+        link(sa.x, sa.y, sb.x, sb.y, C_MICRO, (isH ? 0.5 : 0.12) * dC, 1);
+      });
+
+      /* micro-neuroni decorativi */
+      MICRO.forEach(function (m, i) {
+        var wob = reduced ? 0 : 3;
+        var mx = m.anchor.px + m.dx + Math.sin(tick * 0.008 + m.tw) * wob;
+        var my = m.anchor.py + m.dy + Math.cos(tick * 0.007 + m.tw * 1.3) * wob;
+        m.sx = mx; m.sy = my;
+        var s = toScreen(mx, my);
+        if (s.x < -60 || s.x > W + 60 || s.y < -60 || s.y > H + 60) return;
+        var dM = dimA(m.anchor.area);
+        if (m.linked) {
+          var as = toScreen(m.anchor.px, m.anchor.py);
+          link(s.x, s.y, as.x, as.y, C_MICRO, 0.1 * dM, 1);
+        }
+        if (m.buddy >= 0 && MICRO[m.buddy] && MICRO[m.buddy].sx !== undefined) {
+          var bs = toScreen(MICRO[m.buddy].sx, MICRO[m.buddy].sy);
+          link(s.x, s.y, bs.x, bs.y, C_MICRO, 0.08 * dM, 1);
+        }
+        ctx.fillStyle = hexA(C_MICRO, 0.5 * dM);
+        ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(1, m.r * view.k * 0.8), 0, Math.PI * 2); ctx.fill();
+      });
+
+      /* centro */
+      node(sc.x, sc.y, 8 * view.k + 2, C_AREA, hovered && hovered.type === 'center');
+      label(sc.x, sc.y - 10 * view.k - 10, 'inside of my head, enjoy :)', 12.5, '700', 'rgba(238,243,255,0.92)');
+
+      /* papernest: il neurone che invita (grande, pulse dorato) */
+      ctx.globalAlpha = dimPN();
+      var pnHov = hovered && hovered.type === 'pn';
+      var pulse = reduced ? 0 : (0.5 + 0.5 * Math.sin(tick * 0.04));
+      ctx.strokeStyle = hexA(C_GOLD, 0.18 + 0.2 * pulse);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(spn.x, spn.y, (17 + 6 * pulse) * view.k + 6, 0, Math.PI * 2); ctx.stroke();
+      node(spn.x, spn.y, 15 * view.k, C_AREA, pnHov);
+      drawStar(spn.x + 15 * view.k * 0.8 + 5, spn.y - 15 * view.k * 0.8 - 5, Math.max(4.5, 5.5 * Math.min(1.1, view.k)));
+      ctx.globalAlpha = 1;
+
+      /* aree: hub viola flat */
+      Object.keys(AREAS).forEach(function (k) {
+        var a = AREAS[k];
+        var s = toScreen(a.px, a.py);
+        var isHov = hovered && hovered.type === 'area' && hovered.ref === a;
+        var rr = (a.hub ? 9 : 10.5) * view.k;
+        ctx.globalAlpha = dimA(k);
+        node(s.x, s.y, rr, C_AREA, isHov);
+        if (!a.hub) label(s.x, s.y - rr - 10, a.name, Math.max(10.5, 12 * Math.min(1.15, view.k)), '700', isHov ? '#fff' : 'rgba(230,240,255,0.85)');
+        ctx.globalAlpha = 1;
+      });
+
+      /* card overview ancorate */
+      positionCards();
+
+      /* progetti */
+      Object.keys(AREAS).forEach(function (k) {
+        AREAS[k].children.forEach(function (p) { drawProject(p, 1); });
+      });
+      COMPARA.subChildren.forEach(function (p) { drawProject(p, 1); });
+
+      document.getElementById('hint').textContent = view.k < 1.15
+        ? 'a second brain: drag, zoom, click any neuron · ★ gold links are my favorites'
+        : 'click a node for its README · zoom for descriptions';
+    }
+    requestAnimationFrame(draw);
+  }
+
+  function drawProject(p, expAlpha) {
+    var ps = toScreen(p.px, p.py);
+    if (ps.x < -120 || ps.x > W + 120 || ps.y < -80 || ps.y > H + 80) return;
+    var isH = hovered && hovered.type === 'proj' && hovered.ref === p;
+    var col = p.type === 'w' ? C_W : C_P;
+    var r = (p.group ? 8.5 : (p.small ? 4 : 5.5)) * view.k;
+    ctx.globalAlpha = dimA(p.area);
+    node(ps.x, ps.y, r, col, isH);
+    if (p.star) drawStar(ps.x + r * 0.8 + 4, ps.y - r * 0.8 - 4, Math.max(3.8, 4.4 * Math.min(1.1, view.k)));
+    /* etichette solo con zoom o hover: da lontano sono neuroni, da vicino sono progetti */
+    if (view.k > 1.05 || isH) {
+      var fs = Math.max(9.5, (p.group ? 11.5 : 10.5) * Math.min(1.1, view.k));
+      label(ps.x, ps.y - r - 8, p.name, fs, isH ? '700' : '600', isH ? '#fff' : 'rgba(215,228,250,0.82)');
+      if (view.k > 1.55 || isH) {
+        ctx.font = 'italic 400 ' + Math.max(8.5, 9 * Math.min(1.05, view.k)) + 'px "Poppins","Century Gothic",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(170, 190, 225, 0.7)';
+        ctx.fillText(p.desc, ps.x, ps.y + r + 15);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>
