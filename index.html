@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#129504;</text></svg>">
-<title>Diego Branzaglia — Inside my head</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#129504;</text></svg>"><title>Diego Branzaglia — Inside my head</title>
 <meta name="description" content="A personal knowledge graph: 4 areas, 25 real projects with README-level detail, live example links and draggable nodes.">
 
 <style>
@@ -159,6 +158,7 @@
   }
   .rsec .rh::before { content: '## '; color: rgba(125, 160, 230, 0.4); }
   .rsec.res .rh { color: var(--green); }
+  .rsec.life .rh { color: #ef8fa3; }
   .rsec p { font-size: 13.5px; line-height: 1.7; color: rgba(222, 233, 255, 0.88); margin-bottom: 8px; }
   .rsec p b { color: #fff; }
   .rsec.res p b, .rsec ol b { color: var(--green); }
@@ -257,6 +257,15 @@
     border-radius: 999px; padding: 3px 10px; margin-bottom: 7px;
   }
 
+  /* card esperienze secondarie: ~50% più piccole di papernest */
+  .hubcard.mini { width: 150px; padding: 7px 9px 8px; border-radius: 8px; }
+  .hubcard.mini.closed { min-width: 0; width: auto; padding: 5px 22px 5px 9px; }
+  .hubcard.mini .hc-name { font-size: 10px; }
+  .hubcard.mini .hc-role { font-size: 7.5px; letter-spacing: 0.04em; margin: 1px 0 4px; }
+  .hubcard.mini .hc-txt { font-size: 8.5px; line-height: 1.4; }
+  .hubcard.mini .hc-kpi { font-size: 8.5px; margin-top: 4px; }
+  .hubcard.mini::after { font-size: 9px; top: 6px; right: 8px; }
+
   /* ═══ TOUR ═══ */
   #tour-btn {
     font-size: 12px; font-weight: 700; color: var(--gold);
@@ -282,6 +291,19 @@
   #tour-next { color: #0b1020; background: var(--gold); border: none; }
   #tour-exit { color: var(--muted); background: none; border: 1px solid rgba(140, 160, 200, 0.3); }
 
+  /* ═══ CLOSE STANZA ═══ */
+  #hemi-close {
+    position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
+    z-index: 8;
+    font-family: var(--font); font-size: 12.5px; font-weight: 700;
+    color: var(--white);
+    background: rgba(10, 15, 30, 0.92);
+    border: 1px solid rgba(140, 170, 230, 0.4);
+    border-radius: 999px; padding: 9px 22px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  #hemi-close:hover { border-color: var(--azure); box-shadow: 0 0 20px rgba(74, 144, 255, 0.3); }
+
   /* ═══ PROGRESS (discreto) ═══ */
   #progress { font-size: 10.5px; color: var(--muted); white-space: nowrap; font-family: var(--mono); }
   #progress b { color: var(--sky); font-weight: 700; }
@@ -302,19 +324,21 @@
   <input id="search" type="text" placeholder="Search a project (Enter)" aria-label="Search a project">
   <span id="legend">
     <span><span class="dot" style="background:#45c4b5"></span>AI workflow</span>
-    <span><span class="dot" style="background:#dfa75c"></span>project / output</span>
+    <span><span class="dot" style="background:#dfa75c"></span>project</span>
+    <span><span class="dot" style="background:#ef8fa3"></span>life</span>
     <span><span class="dot" style="background:#9b7ff5"></span>area</span>
     <span><span class="star">★</span>favorites</span>
   </span>
   <button id="tour-btn">▶ take the tour</button>
-  <span id="progress">explored <b>0</b>/46</span>
-  <span id="topstats"><b>6</b> experiences · <b>46</b> projects · <b>3</b> national newspapers</span>
+  <span id="progress">explored <b>0</b>/63</span>
+  <span id="topstats"><b>2</b> hemispheres · <b>63</b> neurons · <b>3</b> national newspapers</span>
 </header>
 
 <!-- ═══ GRAPH ═══ -->
 <div id="graph-mode">
   <canvas id="net"></canvas>
   <div class="hint-bar" id="hint">a second brain: drag, zoom, click any neuron</div>
+  <button id="hemi-close" style="display:none">✕ close · back to the full map</button>
 
   <!-- overview cards ancorate agli hub -->
   <div id="hubcards">
@@ -325,33 +349,33 @@
       <div class="hc-txt">Team of 7, 3 websites, cross-market projects (IT·ES·FR). The whole funnel, from the first click on Google to the signed customer.</div>
       <div class="hc-kpi">+23.19% net margin YoY · 25 projects</div>
     </div>
-    <div class="hubcard" id="hc-nucleus">
+    <div class="hubcard mini" id="hc-nucleus">
       <div class="hc-name">Nucleus agency</div>
       <div class="hc-role">SEO Strategist · 2023 / 2025</div>
       <div class="hc-txt">Agency years: audits, migrations and omnichannel strategies for clients like Corriere della Sera and Mercedes.</div>
       <div class="hc-kpi">one client: 82k → 154k clicks/mo</div>
     </div>
-    <div class="hubcard" id="hc-sky">
+    <div class="hubcard mini" id="hc-sky">
       <div class="hc-name">Sky TG24</div>
       <div class="hc-role">Audience Development · 2022 / 2023</div>
       <div class="hc-txt">News SEO at Italy's leading all-news channel, where ranking is decided in minutes.</div>
       <div class="hc-kpi">Sanremo 2023: +88% unique users</div>
     </div>
-    <div class="hubcard" id="hc-spreco">
+    <div class="hubcard mini" id="hc-spreco">
       <div class="hc-name">Sprecometro</div>
       <div class="hc-role">Head of Digital · 2021 → today</div>
       <div class="hc-txt">Food-waste app by the Waste Watcher Observatory (University of Bologna). My longest-running project.</div>
       <div class="hc-kpi">25k app downloads · +5,000 followers</div>
     </div>
-    <div class="hubcard" id="hc-ied">
+    <div class="hubcard mini" id="hc-ied">
       <div class="hc-name">IED Milano</div>
       <div class="hc-role">Master, Digital Communication · 2021 / 2022</div>
       <div class="hc-txt">Where I learned to build strategies: 7 projects, 2 with real clients.</div>
     </div>
-    <div class="hubcard" id="hc-personal">
-      <div class="hc-name">Personal projects</div>
-      <div class="hc-role">Side quests · 2020 →</div>
-      <div class="hc-txt">A podcast, a TikTok algorithm experiment, a first strategy. Where the curiosity started.</div>
+    <div class="hubcard mini" id="hc-personal">
+      <div class="hc-name">Side quests</div>
+      <div class="hc-role">The border between the two hemispheres · 2020 →</div>
+      <div class="hc-txt">A podcast, a TikTok algorithm experiment, a first strategy: personal curiosity that kept turning into work.</div>
     </div>
   </div>
 
@@ -421,6 +445,13 @@
       <div class="c-mini"><h3>Sprecometro</h3><p class="dates">2021 / today</p><p>Head of Digital for a food-waste app by the University of Bologna: strategy from zero, <b>25k app downloads</b>, +5,000 followers, 156 posts, 10 Meta campaigns and the website UI/UX.</p></div>
     </div>
 
+    <p class="sec-label">Off the clock</p>
+    <div class="c-grid">
+      <div class="c-mini"><h3>The playmaker</h3><p class="dates">semi-pro basketball</p><p>I played as a playmaker: the guy who reads the moment and decides which play. A team of 7 across 3 websites is, frankly, a taller starting five. Now it's <b>beach volley in Barcelona</b>, next to the sea I grew up on.</p></div>
+      <div class="c-mini"><h3>The fuel</h3><p class="dates">myths, philosophy, people</p><p>Greek myths and Cialdini show up in my code reviews. AI is unlimited firepower: <b>the strategy has to come from somewhere else</b>. Mine comes from a painter mum (the empathy) and a design-professor dad (the method).</p></div>
+      <div class="c-mini"><h3>The rule</h3><p class="dates">non-negotiable</p><p>Vegetarian by empathy, extrovert by recharge, and one hard requirement for a life: <b>I would not take one more euro over one more dive into the sea</b>.</p></div>
+    </div>
+
     <div class="c-contact">
       <p class="cl">Curious about what's under the hood?</p>
       <p class="cs">the full tour, with the details I can't publish here, happens over a call</p>
@@ -438,23 +469,74 @@
      star: preferiti (badge oro + link oro)
      readme: { p, i, how[], r, links[] } — struttura README */
 
-  var C_W = '#45c4b5', C_P = '#dfa75c', C_GOLD = '#ffd166', C_AREA = '#9b7ff5', C_MICRO = '#8a93a8';
+  var C_W = '#45c4b5', C_P = '#dfa75c', C_GOLD = '#ffd166', C_AREA = '#9b7ff5', C_MICRO = '#8a93a8', C_L = '#ef8fa3';
 
-  /* PN = hub papernest; tech/on/off/ai orbitano attorno a lui.
-     Gli altri hub sono esperienze passate, a sinistra/sotto. */
-  var PN = { name: 'papernest', x: 520, y: -20, px: 520, py: -20, vx: 0, vy: 0 };
+  /* DUE EMISFERI: work a sinistra (il metodo), life a destra (la persona).
+     PN = hub papernest, il più grande dell'emisfero sinistro. */
+  /* papernest è la RADICE in basso; le 4 aree stanno sopra, in una 2×2 ariosa */
+  var PN = { name: 'papernest', x: -210, y: -560, px: -210, py: -560, vx: 0, vy: 0 };
 
+  /* cluster larghi dentro, lontanissimi fra loro: il vuoto invita a zoomare */
+  /* REGOLA D'ORO: foglie ben LONTANE dal loro hub (così non toccano l'etichetta),
+     e vuoto ENORME tra le costellazioni. */
   var AREAS = {
-    tech: { name: 'SEO tech',      x:  265, y: -300, ringMin: 185, ringMax: 265 },
-    on:   { name: 'SEO on-page',   x:  800, y: -280, ringMin: 185, ringMax: 265 },
-    off:  { name: 'SEO off-page',  x:  280, y:  250, ringMin: 185, ringMax: 265 },
-    ai:   { name: 'AI automation', x:  790, y:  260, ringMin: 185, ringMax: 265 },
-    nucleus:  { name: 'Nucleus',    x: -560, y: -330, ringMin: 115, ringMax: 155, hub: true },
-    sky:      { name: 'Sky TG24',   x: -850, y:   60, ringMin: 110, ringMax: 145, hub: true },
-    spreco:   { name: 'Sprecometro',x: -560, y:  430, ringMin: 110, ringMax: 145, hub: true },
-    ied:      { name: 'IED',        x: -110, y:  620, ringMin: 100, ringMax: 135, hub: true },
-    personal: { name: 'Personal',   x: -160, y: -600, ringMin: 105, ringMax: 140, hub: true }
+    /* ── emisfero sinistro: how I work ── */
+    on:   { name: 'SEO on-page',   x: -1170, y: -1680, ringMin: 200, ringMax: 300 },
+    tech: { name: 'SEO tech',      x: 670, y: -1780, ringMin: 200, ringMax: 300 },
+    off:  { name: 'SEO off-page',  x: -1230, y: -760, ringMin: 190, ringMax: 280 },
+    ai:   { name: 'AI automation', x: 610, y: -860, ringMin: 190, ringMax: 280 },
+    /* esperienze passate: molto lontane l'una dall'altra */
+    nucleus:  { name: 'Nucleus',    x: -3050, y: -950, ringMin: 150, ringMax: 210, hub: true, card: true },
+    sky:      { name: 'Sky TG24',   x: -3300, y:  450, ringMin: 140, ringMax: 200, hub: true, card: true },
+    spreco:   { name: 'Sprecometro',x: -2500, y: 1650, ringMin: 140, ringMax: 200, hub: true, card: true },
+    ied:      { name: 'IED',        x: -950, y: 1950, ringMin: 130, ringMax: 185, hub: true, card: true },
+    /* ── confine: i side project ── */
+    personal: { name: 'side quests', x: 850, y: 1650, ringMin: 135, ringMax: 190, hub: true, card: true },
+    /* ── emisfero destro: who I am (lontano, di là dal vuoto) ── */
+    origins:  { name: 'origins',    x: 2450, y: -1450, ringMin: 175, ringMax: 255, hub: true, life: true },
+    sport:    { name: 'sport',      x: 3450, y: -400, ringMin: 145, ringMax: 205, hub: true, life: true },
+    mindfuel: { name: 'mind fuel',  x: 2200, y: 500, ringMin: 145, ringMax: 205, hub: true, life: true },
+    places:   { name: 'places & the sea', x: 3250, y: 1450, ringMin: 145, ringMax: 205, hub: true, life: true }
   };
+
+  /* frame stile Miro: per ora spenti (li riaggiungiamo dopo), le stanze restano navigabili */
+  var FRAMES = {
+    work: { x1: -2550, y1: -1500, x2: 200, y2: 1550, title: 'HOW I WORK', sub: 'start here → papernest', color: '#4a90ff' },
+    life: { x1: 1150, y1: -1250, x2: 2650, y2: 1250, title: 'WHO I AM', sub: 'the human side (beta, growing)', color: '#ef8fa3' }
+  };
+  var SHOW_FRAMES = false;
+
+  /* ── box tratteggiati per esperienza (raggruppano ciò che contengono) ── */
+  var EXP_BOXES = [
+    { label: 'papernest', areas: ['tech', 'on', 'off', 'ai'], root: 'pn', subs: true, color: '#ffd166' },
+    { label: 'Nucleus',    areas: ['nucleus'], color: '#8fb0e8' },
+    { label: 'Sky TG24',   areas: ['sky'], color: '#8fb0e8' },
+    { label: 'Sprecometro',areas: ['spreco'], color: '#8fb0e8' },
+    { label: 'IED Milano', areas: ['ied'], color: '#8fb0e8' }
+  ];
+  var lastBoxAlpha = 0;
+
+  /* bounding box (world coords) di un'esperienza, con padding */
+  function expBoxWorld(exp) {
+    var xs = [], ys = [];
+    function add(n) { if (n) { xs.push(n.px); ys.push(n.py); } }
+    if (exp.root === 'pn') add(PN);
+    exp.areas.forEach(function (k) {
+      var a = AREAS[k]; add(a);
+      a.children.forEach(add);
+    });
+    if (exp.subs) COMPARA.subChildren.forEach(add);
+    var pad = 135;
+    return {
+      x1: Math.min.apply(null, xs) - pad, y1: Math.min.apply(null, ys) - pad,
+      x2: Math.max.apply(null, xs) + pad, y2: Math.max.apply(null, ys) + pad
+    };
+  }
+  function hemiOf(k) {
+    if (k === 'origins' || k === 'sport' || k === 'mindfuel' || k === 'places') return 'life';
+    if (k === 'personal') return 'border';
+    return 'work';
+  }
 
   /* cross-link: i neuroni non sono un albero */
   var CROSS = [
@@ -473,6 +555,22 @@
     ['auditspn', 'crawl'],       // il framework audit → crawl forensics papernest
     ['auditspn', 'kgraph'],      // wikidata nel framework → knowledge graph papernest
     ['auditspn', 'jstax']        // il check JS del framework → la JS tax
+  ];
+
+  /* SINAPSI CROSS-EMISFERO: vita → lavoro (dorate, il cuore del sito).
+     Gli endpoint possono essere progetti, hub area, o 'pn'. */
+  var SYNAPSES = [
+    ['dad', 'auditspn'],         // l'uomo dei processi → il figlio dei framework
+    ['playmaker', 'pn'],         // il playmaker → il team di 7
+    ['myths', 'ai'],             // miti e filosofia → la strategia dietro i workflow
+    ['cialdini', 'checker'],     // psicologia → search intent e quality layer
+    ['veg', 'spreco'],           // empatia per gli animali → Sprecometro
+    ['mumsocial', 'sprecosocial'], // il primo cliente (mamma) → la strategia social vera
+    ['china', 'updfor'],         // apertura mentale → 5 mercati
+    ['cities', 'pn'],            // Barcellona → papernest
+    ['indie', 'podcast'],        // rap da piccolo → il podcast con Drimer
+    ['alix', 'nucleus'],         // il bambino venditore → gli anni agency
+    ['sea', 'beach']             // il mare → il beach volley (interna, ma è la più vera)
   ];
 
   var PROJECTS = [
@@ -1151,7 +1249,152 @@
       ],
       r: 'The proposal was <b>approved</b>, and several points were implemented by the client.',
       links: []
-    } }
+    } },
+
+  /* ═══════════ EMISFERO DESTRO: WHO I AM ═══════════
+     format libero: free = [{h: titolo sezione, t: testo}] */
+
+  /* ─── ORIGINS ─── */
+  { id: 'mum', area: 'origins', type: 'l', star: true,
+    name: 'mum, the colorful soul', metric: 'the most important person',
+    desc: 'the right hemisphere of this site, in human form',
+    free: [
+      { h: 'The story', t: 'My mum is a painter. An extrovert soul with a talent for seeing the world the way good people do, and painting it accordingly. She is the most important person in my life.' },
+      { h: 'What she taught me', t: 'Everything that is not concrete: how to talk to people, how to stand in the middle of them, what my values are. My empathy comes from her. Even my being vegetarian comes from there: it is not an environmental stance, I simply do not want animals to be exploited. Respect, more than diet.' },
+      { h: 'Where she shows up at work', t: 'In the first line of my CV ("empathic by nature..."), in how I give feedback, in how careful I am that my communication never damages anyone. And honestly: this whole right hemisphere is basically her.' }
+    ] },
+
+  { id: 'dad', area: 'origins', type: 'l', star: true,
+    name: 'dad, the method', metric: 'processes, by blood',
+    desc: 'a design professor who wrote the books on process',
+    free: [
+      { h: 'The story', t: 'My dad teaches design at a fine arts academy and a design school in Milan, has written a stack of books about design processes, and has represented Italian design abroad. Professionally impeccable, the kind of person whose deliverables you could frame.' },
+      { h: 'What he taught me', t: 'The method. Where mum gave me the emotional side, he gave me the process: how you break work down, how you document it, how you make it repeatable by someone who is not you.' },
+      { h: 'Where he shows up at work', t: 'Follow the gold line from this node to the left hemisphere: it lands on the technical audit framework. A 200+ check playbook with context, evidence and owners is exactly what growing up with a design-process professor does to you.' }
+    ] },
+
+  { id: 'mumsocial', area: 'origins', type: 'l', star: false,
+    name: 'my first client: mum', metric: 'copywriting, as a kid',
+    desc: 'selling paintings online before selling anything else',
+    free: [
+      { h: 'The story', t: 'As a kid I managed my mum’s social profile as a painter. She sent me the works, I wrote the copy and figured out how to present and sell them online.' },
+      { h: 'What it taught me', t: 'My first content strategy had one client, zero budget and infinite trust. Everything I later did with editorial lines and social growth started in that chat with my mum.' }
+    ] },
+
+  { id: 'charity', area: 'origins', type: 'l', star: false,
+    name: 'the €1,500 exhibition', metric: 'with my brother',
+    desc: 'her paintings, a good cause, a few days',
+    free: [
+      { h: 'The story', t: 'With my brother, we took all the paintings mum had at home and organized an art exhibition, put together in a few days. We raised €1,500, all donated to a charity.' },
+      { h: 'What it taught me', t: 'Shipping fast is a skill, but shipping fast for something that matters is a joy. Also: never underestimate the logistics of hanging forty paintings.' }
+    ] },
+
+  { id: 'alix', area: 'origins', type: 'l', star: false,
+    name: 'the AliExpress hustle', metric: 'age 12',
+    desc: 'my first market: the locker room',
+    free: [
+      { h: 'The story', t: 'At 12 I discovered AliExpress and, more importantly, that basketball shoes and jerseys cost a fraction of what my teammates paid in stores. I bought for them, they paid me a bit more than my cost, everyone won.' },
+      { h: 'What it taught me', t: 'Demand, sourcing, margin and trust: the whole funnel, in a locker room. Nobody called it arbitrage, we called it "Diego gets the shoes".' }
+    ] },
+
+  { id: 'airbnbkid', area: 'origins', type: 'l', star: false,
+    name: 'the Airbnb kid', metric: 'age 13',
+    desc: 'managing guests before managing teams',
+    free: [
+      { h: 'The story', t: 'My family had a flat in Porto San Giorgio we rarely used, so I put it on Airbnb and ran it: listings, bookings, arrivals. Many guests were foreigners, so my English got real very fast.' },
+      { h: 'What it taught me', t: 'Operations, service, and speaking to strangers in another language at 13. Today I manage the journey from a Google click to a signed energy contract... same job, different beds.' }
+    ] },
+
+  { id: 'bm14', area: 'origins', type: 'l', star: false,
+    name: '€10 on Business Manager', metric: 'age 14',
+    desc: 'the allowance that became a career',
+    free: [
+      { h: 'The story', t: 'At 14 I asked my mum to skip the allowance and put €10 into Facebook Business Manager instead. She said yes (she always saw people, not risks).' },
+      { h: 'What it taught me', t: 'Paid distribution before high school economics. It is the first line of my About page for a reason: the curiosity came long before the job title.' }
+    ] },
+
+  { id: 'veg', area: 'origins', type: 'l', star: false,
+    name: 'vegetarian, by empathy', metric: 'respect > diet',
+    desc: 'not for the environment first: for the animals',
+    free: [
+      { h: 'The story', t: 'I am vegetarian, and not primarily for the climate math: I do not want animals to be exploited. It is the same empathy I try to apply to people, extended a bit further.' },
+      { h: 'Where it shows up at work', t: 'Follow the line to Sprecometro on the left: years of unpaid care for a food-waste app make a lot more sense once you know this.' }
+    ] },
+
+  /* ─── SPORT ─── */
+  { id: 'playmaker', area: 'sport', type: 'l', star: true,
+    name: 'playmaker', metric: 'semi-pro basketball',
+    desc: 'the guy who decides which play, at which moment',
+    free: [
+      { h: 'The story', t: 'I played basketball at semi-professional level, as a playmaker. The playmaker runs the team: reads the moment, picks the right play, makes four other people better.' },
+      { h: 'What it taught me', t: 'Leadership before job titles. Court vision is exactly what managing looks like: you rarely score, you decide who scores.' },
+      { h: 'Where it shows up at work', t: 'A team of 7 across 3 websites is, frankly, a taller starting five. The gold line from here points at papernest.' }
+    ] },
+
+  { id: 'fortivirtus', area: 'sport', type: 'l', star: false,
+    name: 'Fortitudo on court, Virtus at heart', metric: 'a Bologna thing',
+    desc: 'I played for one, I cheer for the other',
+    free: [
+      { h: 'The story', t: 'In Bologna basketball is a religion with two churches. I played in Fortitudo and I support Virtus, which in my city is somewhere between brave and illegal.' },
+      { h: 'What it taught me', t: 'You can love the game more than the jersey. (Football, on the other hand, never got me. In Italy this too is borderline illegal.)' }
+    ] },
+
+  { id: 'beach', area: 'sport', type: 'l', star: false,
+    name: 'beach volley in Barcelona', metric: 'current obsession',
+    desc: 'new friends, new city, same sea',
+    free: [
+      { h: 'The story', t: 'Basketball was the obsession, beach volley is the present: it is how I made friends in Barcelona, how I live its beaches, and how an extrovert recharges (people, not solitude).' },
+      { h: 'Why it matters', t: 'The sea is where I grew up happy, summer after summer with my mum. A sport that keeps me next to it was not really a choice.' }
+    ] },
+
+  /* ─── MIND FUEL ─── */
+  { id: 'myths', area: 'mindfuel', type: 'l', star: true,
+    name: 'Greek myths & philosophy', metric: 'workflow fuel',
+    desc: 'I quote myths in code reviews, and I mean it',
+    free: [
+      { h: 'The story', t: 'Philosophy, philology, Greek myths, how the human mind works: the things I read when nobody asks me to. They surface constantly, when I design a workflow or give feedback to an intern, a myth or a philosophy concept usually shows up first.' },
+      { h: 'Where it shows up at work', t: 'AI tools are unlimited firepower: the strategy has to come from somewhere else. Mine comes largely from outside the job: the myths, the philosophy, the curiosity about what drives people. That is what I feed into the machines.' }
+    ] },
+
+  { id: 'cialdini', area: 'mindfuel', type: 'l', star: false,
+    name: 'Cialdini & neuromarketing', metric: 'the drivers of people',
+    desc: 'what people want, before what they type',
+    free: [
+      { h: 'The story', t: 'Persuasion principles, neuromarketing, the drivers behind decisions: I study them the way others follow sports stats.' },
+      { h: 'Where it shows up at work', t: 'Search intent is applied psychology. Understanding why someone types "enel o edison?" matters more than the keyword volume, and half of my content decisions are Cialdini with a crawler.' }
+    ] },
+
+  { id: 'indie', area: 'mindfuel', type: 'l', star: false,
+    name: 'indie italiano', metric: 'on repeat',
+    desc: 'rap as a kid, indie now, nothing too weird',
+    free: [
+      { h: 'The story', t: 'Rap when I was a kid (there is a podcast episode with a rapper on the border of this brain to prove it), Italian indie and pop now. Music is not my structured passion, and I am fine with that: not everything needs a strategy.' }
+    ] },
+
+  /* ─── PLACES & THE SEA ─── */
+  { id: 'china', area: 'places', type: 'l', star: true,
+    name: 'China: a Martian on my own planet', metric: 'the trip',
+    desc: 'the most mind-opening trip of my life',
+    free: [
+      { h: 'The story', t: 'I have travelled a lot around Europe, but China was different: people taking photos of me, a way of living completely unlike mine. I felt like an alien on my own planet, and it was the most beautiful trip of my life.' },
+      { h: 'What it taught me', t: 'What I could see from home was only one of the ways a life can be lived. Since then I chase the experiences that reopen the mind, not the ones that confirm it.' },
+      { h: 'Where it shows up at work', t: 'Working cross-market (Italy, Spain, France) is the everyday version of that trip: same discipline, different mental furniture. The line from here goes to the 5-market update forensics.' }
+    ] },
+
+  { id: 'cities', area: 'places', type: 'l', star: false,
+    name: 'Bologna → Milano → Barcelona', metric: '3 cities, 3 chapters',
+    desc: 'childhood, hustle, balance',
+    free: [
+      { h: 'The story', t: 'Bologna is my childhood. Milano is where I moved for school and work: it gave me a lot and asked even more, and I do not see myself living for work alone (I am Gen Z enough to say work-life balance without blushing). Barcelona was not planned: papernest offered, the sea decided.' }
+    ] },
+
+  { id: 'sea', area: 'places', type: 'l', star: true,
+    name: 'the sea', metric: 'non-negotiable',
+    desc: 'my one hard requirement for a life',
+    free: [
+      { h: 'The story', t: 'Summer after summer at the sea with my mum: it is the oldest happy memory I have, and it never stopped. Today it looks like beach volley on the Barcelona shoreline.' },
+      { h: 'The rule', t: 'I would not take one more euro over one more dive into the sea. It is the cheapest sentence in this whole website and the truest.' }
+    ] }
   ];
 
   var byId = {};
@@ -1187,20 +1430,32 @@
   COMPARA.exp = 1; COMPARA.targetExp = 1; COMPARA.pinnedExp = false;
   COMPARA.subChildren = PROJECTS.filter(function (p) { return p.parent === 'compara'; });
 
-  function rnd(a, b) { return a + Math.random() * (b - a); }
+  /* random con seed fisso: il layout è identico a ogni ricarica,
+     così le posizioni si possono rifinire una volta per tutte */
+  var _seed = 20260703;
+  function seeded() {
+    _seed |= 0; _seed = (_seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(_seed ^ (_seed >>> 15), 1 | _seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function rnd(a, b) { return a + seeded() * (b - a); }
 
   /* offsets sparsi come in un cervello: angoli casuali + rilassamento
-     anti-sovrapposizione (niente raggiera perfetta) */
-  function scatterOffsets(list, rMin, rMax) {
+     anti-sovrapposizione. Il bias spinge le foglie VERSO L'ESTERNO della
+     costellazione, così i cluster non si pestano a vista chiusa. */
+  function scatterOffsets(list, rMin, rMax, bias) {
+    /* fan più largo se ci sono tante foglie (>=6), così non si ammucchiano */
+    var span = list.length >= 6 ? 1.8 : 1.45;
     list.forEach(function (c) {
-      var ang = rnd(0, Math.PI * 2);
-      var ring = rnd(rMin * 0.7, rMax * 1.3);
+      var ang = (bias === undefined) ? rnd(0, Math.PI * 2) : bias + rnd(-span, span);
+      var ring = rnd(rMin * 0.95, rMax * 1.1);
       c.ox = Math.cos(ang) * ring;
-      c.oy = Math.sin(ang) * ring * rnd(0.62, 0.95);
+      c.oy = Math.sin(ang) * ring * rnd(0.85, 1.05);
       c.tw = rnd(0, Math.PI * 2);
     });
     /* rilassa: allontana i fratelli troppo vicini e chi è troppo sotto il parent */
-    var minD = Math.max(52, rMin * 0.55);
+    var minD = Math.max(128, rMin * 0.9);
     for (var it = 0; it < 60; it++) {
       for (var i = 0; i < list.length; i++) {
         var a = list[i];
@@ -1222,10 +1477,19 @@
 
   Object.keys(AREAS).forEach(function (k) {
     var a = AREAS[k];
-    scatterOffsets(a.children, a.ringMin, a.ringMax);
+    /* foglie orientate lontano dal genitore-del-genitore: le aree pn fuggono
+       da papernest, gli hub esperienza/life fuggono dal centro */
+    var anchor = a.hub ? CENTER : PN;
+    var bias = Math.atan2(a.y - anchor.y, a.x - anchor.x);
+    scatterOffsets(a.children, a.ringMin, a.ringMax, bias);
     a.children.forEach(function (c) { c.px = a.x + c.ox; c.py = a.y + c.oy; c.vx = 0; c.vy = 0; });
   });
-  scatterOffsets(COMPARA.subChildren, 110, 150);
+  /* compara porta un'intera sotto-costellazione: va spinto MOLTO lontano
+     dall'hub on-page (verso il basso-sinistra, via dall'etichetta) */
+  COMPARA.ox = -230; COMPARA.oy = 250;
+  COMPARA.px = AREAS.on.x + COMPARA.ox; COMPARA.py = AREAS.on.y + COMPARA.oy;
+  /* i suoi sotto-nodi: ventaglio arioso attorno a compara, aperto verso il basso */
+  scatterOffsets(COMPARA.subChildren, 130, 185, Math.PI / 2);
   COMPARA.subChildren.forEach(function (c) { c.px = 0; c.py = 0; c.vx = 0; c.vy = 0; });
 
   /* micro-neuroni decorativi: densità da second brain */
@@ -1233,14 +1497,14 @@
   (function () {
     var anchors = PROJECTS.slice();
     for (var i = 0; i < 70; i++) {
-      var an = anchors[Math.floor(Math.random() * anchors.length)];
-      var ang = rnd(0, Math.PI * 2), d = rnd(38, 95);
+      var an = anchors[Math.floor(seeded() * anchors.length)];
+      var ang = rnd(0, Math.PI * 2), d = rnd(45, 110);
       MICRO.push({
         anchor: an,
         dx: Math.cos(ang) * d, dy: Math.sin(ang) * d,
         r: rnd(1.4, 2.6), tw: rnd(0, Math.PI * 2),
-        linked: Math.random() < 0.75,
-        buddy: Math.random() < 0.25 ? Math.max(0, i - 1) : -1
+        linked: seeded() < 0.75,
+        buddy: seeded() < 0.25 ? Math.max(0, i - 1) : -1
       });
     }
   })();
@@ -1259,9 +1523,30 @@
 
   /* ════════════ VIEW ════════════ */
 
-  var HOME_VIEW = { x: 60, y: 20, k: 0.5 };
+  /* la vista home inquadra SEMPRE tutta la mappa in un frame */
+  var WORLD = { x1: -3750, y1: -2250, x2: 3900, y2: 2250 };
+  var HOME_VIEW = { x: 0, y: 0, k: 0.4 };
+
+  function fitRect(r, pad) {
+    pad = pad || 60;
+    var bw = (r.x2 - r.x1) + pad * 2, bh = (r.y2 - r.y1) + pad * 2;
+    return {
+      x: (r.x1 + r.x2) / 2,
+      y: (r.y1 + r.y2) / 2,
+      k: Math.max(0.16, Math.min(1.6, Math.min(W / bw, (H - 60) / bh)))
+    };
+  }
+
+  function fitAll() {
+    var f = fitRect(WORLD, 30);
+    HOME_VIEW.x = f.x; HOME_VIEW.y = f.y;
+    HOME_VIEW.k = f.k * 0.55;   /* extra margine: tutta la mappa visibile con aria all'apertura */
+  }
+  fitAll();
+
   var view = { x: HOME_VIEW.x, y: HOME_VIEW.y, k: HOME_VIEW.k };
   var goal = { x: HOME_VIEW.x, y: HOME_VIEW.y, k: HOME_VIEW.k };
+  window.addEventListener('resize', fitAll);
 
   function toScreen(x, y) { return { x: W / 2 + (x - view.x) * view.k, y: H / 2 + (y - view.y) * view.k }; }
   function toWorld(sx, sy) { return { x: (sx - W / 2) / view.k + view.x, y: (sy - H / 2) / view.k + view.y }; }
@@ -1269,13 +1554,52 @@
   /* ── filtro cluster: un'area accesa, il resto spento ── */
   var filterKey = null;
   var PN_AREAS = { tech: 1, on: 1, off: 1, ai: 1 };
-  function dimA(areaKey) { return (!filterKey || filterKey === areaKey) ? 1 : 0.14; }
-  function dimPN() { return !filterKey ? 1 : (PN_AREAS[filterKey] ? 0.85 : 0.14); }
+
+  /* ── stanze: dentro un emisfero, l'altro si attenua ── */
+  var hemiFocus = null;
+  function dimHemi(h) { return !hemiFocus ? 1 : (h === hemiFocus ? 1 : (h === 'border' ? 0.5 : 0.12)); }
+  function dimA(areaKey) {
+    var base = (!filterKey || filterKey === areaKey) ? 1 : 0.14;
+    return base * dimHemi(hemiOf(areaKey));
+  }
+  function dimPN() {
+    var base = !filterKey ? 1 : (PN_AREAS[filterKey] ? 0.85 : 0.14);
+    return base * dimHemi('work');
+  }
+
+  var hemiPill = null; /* assegnato dopo il DOM */
+  function enterHemi(h) {
+    hemiFocus = h;
+    var f = fitRect(FRAMES[h]);
+    goal.x = f.x; goal.y = f.y; goal.k = f.k;
+    if (hemiPill) {
+      hemiPill.textContent = '✕ close "' + FRAMES[h].title.toLowerCase() + '" · back to the full map';
+      hemiPill.style.display = 'block';
+    }
+  }
+  function exitHemi() {
+    hemiFocus = null;
+    goal.x = HOME_VIEW.x; goal.y = HOME_VIEW.y; goal.k = HOME_VIEW.k;
+    if (hemiPill) hemiPill.style.display = 'none';
+  }
+
+  /* risolve un endpoint di sinapsi: progetto, hub area, o papernest */
+  function nodeRef(id) {
+    if (byId[id]) return byId[id];
+    if (id === 'pn') return PN;
+    return AREAS[id];
+  }
+  function dimOf(ref) {
+    if (ref === PN) return dimPN();
+    if (ref.key) return dimA(ref.key);
+    return dimA(ref.area);
+  }
+  function colOf(p) { return p.type === 'w' ? C_W : (p.type === 'l' ? C_L : C_P); }
 
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
     var before = toWorld(e.clientX, e.clientY);
-    goal.k = Math.min(3, Math.max(0.5, goal.k * (e.deltaY < 0 ? 1.14 : 0.877)));
+    goal.k = Math.min(3, Math.max(0.15, goal.k * (e.deltaY < 0 ? 1.14 : 0.877)));
     view.k = goal.k;
     var after = toWorld(e.clientX, e.clientY);
     goal.x = view.x + (before.x - after.x); goal.y = view.y + (before.y - after.y);
@@ -1289,7 +1613,7 @@
       var dx = e.touches[0].clientX - e.touches[1].clientX;
       var dy = e.touches[0].clientY - e.touches[1].clientY;
       var d = Math.sqrt(dx * dx + dy * dy);
-      if (pinchD > 0) { goal.k = Math.min(3, Math.max(0.5, goal.k * (d / pinchD))); view.k = goal.k; }
+      if (pinchD > 0) { goal.k = Math.min(3, Math.max(0.15, goal.k * (d / pinchD))); view.k = goal.k; }
       pinchD = d;
     }
   }, { passive: false });
@@ -1318,7 +1642,7 @@
   function unfocusAll() {
     Object.keys(AREAS).forEach(function (k) { AREAS[k].pinned = false; });
     COMPARA.pinnedExp = false;
-    goal.x = HOME_VIEW.x; goal.y = HOME_VIEW.y; goal.k = HOME_VIEW.k;
+    exitHemi();
   }
 
   function focusPN() {
@@ -1354,6 +1678,15 @@
       if (Math.hypot(w.x - a.px, w.y - a.py) < (a.hub ? 34 : 26)) return { type: 'area', ref: a };
     }
     if (Math.hypot(w.x - CENTER.px, w.y - CENTER.py) < 30) return { type: 'center' };
+    /* header dei frame: zona titolo cliccabile (solo se i frame sono attivi) */
+    if (SHOW_FRAMES) {
+      for (var fk in FRAMES) {
+        var f = FRAMES[fk];
+        var hh = 110 / view.k;
+        var wSpan = Math.min(f.x2 - f.x1, 620 / view.k);
+        if (w.x > f.x1 && w.x < f.x1 + wSpan && w.y > f.y1 && w.y < f.y1 + hh) return { type: 'frame', ref: fk };
+      }
+    }
     return null;
   }
 
@@ -1399,6 +1732,7 @@
     var h = hit(x, y);
     if (!h) return;
     if (h.type === 'center') { unfocusAll(); return; }
+    if (h.type === 'frame') { hemiFocus === h.ref ? exitHemi() : enterHemi(h.ref); return; }
     if (h.type === 'pn') { focusPN(); return; }
     if (h.type === 'area') { h.ref.pinned ? unfocusAll() : focusArea(h.ref); return; }
     var p = h.ref;
@@ -1420,25 +1754,37 @@
 
   function openPanel(p) {
     currentProj = p;
-    var col = p.type === 'w' ? C_W : C_P;
-    document.getElementById('panel-fdot').style.background = col;
-    document.getElementById('panel-file').textContent = AREAS[p.area].name.toLowerCase().replace(/ /g, '-') + '/' + p.id + '/README.md';
+    document.getElementById('panel-fdot').style.background = colOf(p);
+    var folder = p.type === 'l' ? 'who-i-am' : AREAS[p.area].name.toLowerCase().replace(/ /g, '-');
+    document.getElementById('panel-file').textContent = folder + '/' + p.id + '/README.md';
     document.getElementById('panel-fav').style.display = p.star ? 'inline' : 'none';
     document.getElementById('panel-title').textContent = p.name;
     document.getElementById('panel-desc').textContent = p.desc;
 
-    var r = p.readme;
     var html = '';
-    html += '<div class="rsec"><div class="rh">Problem</div><p>' + r.p + '</p></div>';
-    html += '<div class="rsec"><div class="rh">Idea</div><p>' + r.i + '</p></div>';
-    html += '<div class="rsec"><div class="rh">How it works</div><ol>';
-    r.how.forEach(function (step) { html += '<li>' + step + '</li>'; });
-    html += '</ol></div>';
-    if (r.r) html += '<div class="rsec res"><div class="rh">Results</div><p>' + r.r + '</p></div>';
-    if (r.links && r.links.length) {
-      html += '<div class="rsec"><div class="rh">Links</div><div class="rlinks">';
-      r.links.forEach(function (l) { html += '<a href="' + l.u + '" target="_blank" rel="noopener">' + l.t + '</a>'; });
-      html += '</div></div>';
+    if (p.free) {
+      /* formato libero: nodi personali */
+      p.free.forEach(function (s) {
+        html += '<div class="rsec life"><div class="rh">' + s.h + '</div><p>' + s.t + '</p></div>';
+      });
+      if (p.links && p.links.length) {
+        html += '<div class="rsec"><div class="rh">Links</div><div class="rlinks">';
+        p.links.forEach(function (l) { html += '<a href="' + l.u + '" target="_blank" rel="noopener">' + l.t + '</a>'; });
+        html += '</div></div>';
+      }
+    } else {
+      var r = p.readme;
+      html += '<div class="rsec"><div class="rh">Problem</div><p>' + r.p + '</p></div>';
+      html += '<div class="rsec"><div class="rh">Idea</div><p>' + r.i + '</p></div>';
+      html += '<div class="rsec"><div class="rh">How it works</div><ol>';
+      r.how.forEach(function (step) { html += '<li>' + step + '</li>'; });
+      html += '</ol></div>';
+      if (r.r) html += '<div class="rsec res"><div class="rh">Results</div><p>' + r.r + '</p></div>';
+      if (r.links && r.links.length) {
+        html += '<div class="rsec"><div class="rh">Links</div><div class="rlinks">';
+        r.links.forEach(function (l) { html += '<a href="' + l.u + '" target="_blank" rel="noopener">' + l.t + '</a>'; });
+        html += '</div></div>';
+      }
     }
     document.getElementById('panel-sections').innerHTML = html;
     document.getElementById('panel-scroll').scrollTop = 0;
@@ -1454,7 +1800,10 @@
   document.getElementById('panel-close').addEventListener('click', closePanel);
   panelWrap.addEventListener('click', function (e) { if (e.target === panelWrap) closePanel(); });
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePanel();
+    if (e.key === 'Escape') {
+      if (panelWrap.classList.contains('open')) closePanel();
+      else if (hemiFocus) exitHemi();
+    }
     if (!currentProj) return;
     if (e.key === 'ArrowRight') navPanel(1);
     if (e.key === 'ArrowLeft') navPanel(-1);
@@ -1462,7 +1811,7 @@
 
   function flatOrder() {
     var out = [];
-    ['tech', 'on', 'off', 'ai', 'nucleus', 'sky', 'spreco', 'ied', 'personal'].forEach(function (k) {
+    ['tech', 'on', 'off', 'ai', 'nucleus', 'sky', 'spreco', 'ied', 'personal', 'origins', 'sport', 'mindfuel', 'places'].forEach(function (k) {
       AREAS[k].children.forEach(function (p) {
         out.push(p);
         if (p.group) COMPARA.subChildren.forEach(function (s) { out.push(s); });
@@ -1487,7 +1836,7 @@
     var it = document.createElement('div');
     it.className = 's-item' + (sub ? ' sub' : '');
     it.id = 'si-' + p.id;
-    var col = p.type === 'w' ? C_W : C_P;
+    var col = colOf(p);
     it.innerHTML = '<span class="nm"><span class="tdot" style="background:' + col + '"></span>' +
       (p.star ? '<span class="fav">★</span>' : '') +
       '<span class="txt">' + p.name + '</span></span><span class="m">' + p.metric + '</span>';
@@ -1540,6 +1889,12 @@
   ['tech', 'on', 'off', 'ai'].forEach(function (k) { sideGroup(k, true); });
   sideBanner('before papernest', false, null);
   ['nucleus', 'sky', 'spreco', 'ied', 'personal'].forEach(function (k) { sideGroup(k, false); });
+  var lifeBanner = document.createElement('div');
+  lifeBanner.className = 'sg-head';
+  lifeBanner.style.cssText = 'font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; padding-top:16px; color:#ef8fa3;';
+  lifeBanner.innerHTML = '<span>who I am</span>';
+  sideList.appendChild(lifeBanner);
+  ['origins', 'sport', 'mindfuel', 'places'].forEach(function (k) { sideGroup(k, false); });
 
   function markSidebar(id) {
     document.querySelectorAll('.s-item.hit').forEach(function (el) { el.classList.remove('hit'); });
@@ -1593,25 +1948,51 @@
   /* ════════════ HUB CARDS ════════════ */
 
   var CARD_DEFS = [
-    { k: 'pn',       el: document.getElementById('hc-pn'),       ref: PN,             ox: -270, oy: 55 },
-    { k: 'nucleus',  el: document.getElementById('hc-nucleus'),  ref: AREAS.nucleus,  ox: -235, oy: -105 },
-    { k: 'sky',      el: document.getElementById('hc-sky'),      ref: AREAS.sky,      ox: -240, oy: -35 },
-    { k: 'spreco',   el: document.getElementById('hc-spreco'),   ref: AREAS.spreco,   ox: -230, oy: 25 },
-    { k: 'ied',      el: document.getElementById('hc-ied'),      ref: AREAS.ied,      ox: 25,   oy: 30 },
-    { k: 'personal', el: document.getElementById('hc-personal'), ref: AREAS.personal, ox: 20,   oy: -130 }
+    { k: 'pn',       el: document.getElementById('hc-pn'),       ref: PN,             box: EXP_BOXES[0] },
+    { k: 'nucleus',  el: document.getElementById('hc-nucleus'),  ref: AREAS.nucleus,  box: EXP_BOXES[1] },
+    { k: 'sky',      el: document.getElementById('hc-sky'),      ref: AREAS.sky,      box: EXP_BOXES[2] },
+    { k: 'spreco',   el: document.getElementById('hc-spreco'),   ref: AREAS.spreco,   box: EXP_BOXES[3] },
+    { k: 'ied',      el: document.getElementById('hc-ied'),      ref: AREAS.ied,      box: EXP_BOXES[4] },
+    { k: 'personal', el: document.getElementById('hc-personal'), ref: AREAS.personal, ox: 0, oy: 30, below: true }
   ];
+
+  var lastCardAuto = null;
 
   function positionCards() {
     var fade = view.k > 1.5 ? Math.max(0, 1 - (view.k - 1.5) / 0.5) : 1;
+    /* zoom out = card compatte (etichette); zoom in = card aperte.
+       Le card-esperienza restano compatte anche quando siedono sul box. */
+    var auto = view.k < 0.72;
+    if (auto !== lastCardAuto) {
+      CARD_DEFS.forEach(function (c) { c.el.classList.toggle('closed', auto); });
+      lastCardAuto = auto;
+    }
     CARD_DEFS.forEach(function (c) {
-      var s = toScreen(c.ref.px, c.ref.py);
       var dim = c.k === 'pn' ? dimPN() : dimA(c.k);
       var op = fade * Math.max(0.18, dim);
-      c.el.style.transform = 'translate(' + Math.round(s.x + c.ox) + 'px,' + Math.round(s.y + c.oy) + 'px)';
+      var x, y;
+      if (c.box && lastBoxAlpha > 0.15) {
+        /* card seduta sul bordo superiore del riquadro, centrata: è il titolo del frame */
+        var wb = expBoxWorld(c.box);
+        var top = toScreen((wb.x1 + wb.x2) / 2, wb.y1);
+        var ww = c.el.offsetWidth || 210, hh = c.el.offsetHeight || 60;
+        x = top.x - ww / 2;
+        y = top.y - hh + 6;   /* card interamente sopra la linea, si appoggia col bordo basso */
+      } else {
+        var s = toScreen(c.ref.px, c.ref.py);
+        var cw = c.el.offsetWidth || 180;
+        /* card sotto il cluster, centrata (o fallback in alto a sx) */
+        x = c.below ? (s.x - cw / 2 + (c.ox || 0)) : (s.x + (c.ox || -100));
+        y = s.y + (c.oy !== undefined ? c.oy : -230);
+      }
+      c.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
       c.el.style.opacity = op;
       c.el.style.pointerEvents = op < 0.2 ? 'none' : 'auto';
     });
   }
+
+  hemiPill = document.getElementById('hemi-close');
+  hemiPill.addEventListener('click', exitHemi);
 
   /* card richiudibili E trascinabili: click = apri/chiudi, drag = sposta
      (così se una card copre dei nodi, la sposti o la chiudi) */
@@ -1674,9 +2055,13 @@
     { x: function(){ return AREAS.ied.px; }, y: function(){ return AREAS.ied.py; }, k: 1.15,
       c: '<b>IED Milano.</b> Where I learned to build strategies: 7 projects, 2 with real clients (Somatoline, Acqua alle Rose).' },
     { x: function(){ return AREAS.personal.px; }, y: function(){ return AREAS.personal.py; }, k: 1.15,
-      c: '<b>Where it started.</b> A lockdown podcast, a TikTok algorithm experiment, a first self-taught strategy. Curiosity first, job titles later.' },
-    { x: function(){ return HOME_VIEW.x; }, y: function(){ return HOME_VIEW.y; }, k: 0.5,
-      c: '<b>That’s the map.</b> Now explore freely: every node opens a README with problem, idea, solution and results. Start from the gold stars.' }
+      c: '<b>The border.</b> A lockdown podcast, a TikTok algorithm experiment, a first self-taught strategy: side quests, sitting right between the two hemispheres. Curiosity first, job titles later.' },
+    { x: function(){ return 1880; }, y: function(){ return 0; }, k: 0.4,
+      c: '<b>The right hemisphere: who I am.</b> A painter mum (the empathy), a design-professor dad (the method), a playmaker past, Greek myths in my code reviews and one non-negotiable rule: the sea. The gold dashed lines show where life shows up at work.' },
+    { x: function(){ return AREAS.origins.px; }, y: function(){ return AREAS.origins.py; }, k: 1.1,
+      c: '<b>Origins.</b> At 12 I resold AliExpress basketball shoes to my teammates, at 13 I ran the family flat on Airbnb, at 14 I asked mum for €10 on Facebook Business Manager instead of the allowance. The pattern was already there.' },
+    { x: function(){ return HOME_VIEW.x + 200; }, y: function(){ return HOME_VIEW.y; }, k: 0.42,
+      c: '<b>That’s the whole head.</b> Explore freely: every neuron opens its own story, the gold stars are my favorites, and the gold dashed synapses connect who I am with how I work.' }
   ];
 
   var tourIdx = -1;
@@ -1781,6 +2166,57 @@
       ctx.fillStyle = '#0b0e18';
       ctx.fillRect(0, 0, W, H);
 
+      /* ── i due frame stile Miro: le stanze del cervello ── */
+      if (SHOW_FRAMES) Object.keys(FRAMES).forEach(function (fk) {
+        var f = FRAMES[fk];
+        var p1 = toScreen(f.x1, f.y1), p2 = toScreen(f.x2, f.y2);
+        var dH = dimHemi(fk);
+        var isHovF = hovered && hovered.type === 'frame' && hovered.ref === fk;
+        ctx.globalAlpha = dH;
+        ctx.fillStyle = hexA(f.color, 0.025);
+        ctx.strokeStyle = hexA(f.color, isHovF ? 0.4 : 0.16);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y, 18);
+        else ctx.rect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+        ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+        /* header del frame (cliccabile) */
+        var fs = Math.max(13, 24 * view.k);
+        ctx.font = '800 ' + fs + 'px "Poppins","Century Gothic",sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = hexA(f.color, isHovF ? 0.95 : 0.7);
+        ctx.fillText(f.title, p1.x + 22, p1.y + fs + 14);
+        ctx.font = 'italic 400 ' + Math.max(10, 12.5 * view.k) + 'px "Poppins","Century Gothic",sans-serif';
+        ctx.fillStyle = 'rgba(200, 214, 240, ' + (isHovF ? 0.8 : 0.5) + ')';
+        ctx.fillText(f.sub + (hemiFocus === fk ? '' : '  ·  click to enter'), p1.x + 24, p1.y + fs + 34);
+        ctx.globalAlpha = 1;
+      });
+
+      /* ── box tratteggiati per esperienza: solo a vista chiusa ── */
+      var boxAlpha = view.k >= 0.72 ? 0 : (view.k <= 0.5 ? 1 : (0.72 - view.k) / 0.22);
+      lastBoxAlpha = boxAlpha;
+      if (boxAlpha > 0.01) {
+        EXP_BOXES.forEach(function (exp) {
+          var wb = expBoxWorld(exp);
+          var b1 = toScreen(wb.x1, wb.y1);
+          var b2 = toScreen(wb.x2, wb.y2);
+          var dH = dimHemi('work') * boxAlpha;
+          var isPN = exp.root === 'pn';
+          ctx.globalAlpha = 1;
+          /* papernest: bordo più spesso e dorato, si stacca dalla ragnatela */
+          ctx.strokeStyle = isPN ? hexA(exp.color, 0.4 * dH) : 'rgba(150, 170, 210, ' + (0.16 * dH) + ')';
+          ctx.lineWidth = isPN ? 2.2 : 1;
+          ctx.setLineDash(isPN ? [9, 7] : [6, 8]);
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(b1.x, b1.y, b2.x - b1.x, b2.y - b1.y, 16);
+          else ctx.rect(b1.x, b1.y, b2.x - b1.x, b2.y - b1.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+      }
+
       var sc = toScreen(CENTER.px, CENTER.py);
       var spn = toScreen(PN.px, PN.py);
 
@@ -1816,6 +2252,17 @@
         link(sa.x, sa.y, sb.x, sb.y, C_MICRO, (isH ? 0.5 : 0.12) * dC, 1);
       });
 
+      /* SINAPSI vita → lavoro: dorate, attraversano il corpo calloso */
+      SYNAPSES.forEach(function (c) {
+        var a = nodeRef(c[0]), b = nodeRef(c[1]);
+        if (!a || !b) return;
+        var sa = toScreen(a.px, a.py), sb = toScreen(b.px, b.py);
+        var isH = hovered && hovered.ref === a || hovered && hovered.ref === b;
+        var dC = Math.max(dimOf(a), dimOf(b));
+        link(sa.x, sa.y, sb.x, sb.y, C_GOLD, (isH ? 0.7 : 0.26) * dC, 1.3, true);
+      });
+
+
       /* micro-neuroni decorativi */
       MICRO.forEach(function (m, i) {
         var wob = reduced ? 0 : 3;
@@ -1847,20 +2294,20 @@
       var pulse = reduced ? 0 : (0.5 + 0.5 * Math.sin(tick * 0.04));
       ctx.strokeStyle = hexA(C_GOLD, 0.18 + 0.2 * pulse);
       ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(spn.x, spn.y, (17 + 6 * pulse) * view.k + 6, 0, Math.PI * 2); ctx.stroke();
-      node(spn.x, spn.y, 15 * view.k, C_AREA, pnHov);
-      drawStar(spn.x + 15 * view.k * 0.8 + 5, spn.y - 15 * view.k * 0.8 - 5, Math.max(4.5, 5.5 * Math.min(1.1, view.k)));
+      ctx.beginPath(); ctx.arc(spn.x, spn.y, Math.max(9, (17 + 6 * pulse) * view.k) + 6, 0, Math.PI * 2); ctx.stroke();
+      node(spn.x, spn.y, Math.max(6, 15 * view.k), C_AREA, pnHov);
+      if (view.k >= 0.85) drawStar(spn.x + Math.max(6, 15 * view.k) * 0.8 + 5, spn.y - Math.max(6, 15 * view.k) * 0.8 - 5, Math.max(4.5, 5.5 * Math.min(1.1, view.k)));
       ctx.globalAlpha = 1;
 
-      /* aree: hub viola flat */
+      /* aree: hub viola (work) e rosa (life) */
       Object.keys(AREAS).forEach(function (k) {
         var a = AREAS[k];
         var s = toScreen(a.px, a.py);
         var isHov = hovered && hovered.type === 'area' && hovered.ref === a;
-        var rr = (a.hub ? 9 : 10.5) * view.k;
+        var rr = Math.max(3.6, (a.hub ? 9 : 10.5) * view.k);
         ctx.globalAlpha = dimA(k);
-        node(s.x, s.y, rr, C_AREA, isHov);
-        if (!a.hub) label(s.x, s.y - rr - 10, a.name, Math.max(10.5, 12 * Math.min(1.15, view.k)), '700', isHov ? '#fff' : 'rgba(230,240,255,0.85)');
+        node(s.x, s.y, rr, a.life ? C_L : C_AREA, isHov);
+        if (!a.hub || !a.card) label(s.x, s.y - rr - 10, a.name, Math.max(10.5, 12 * Math.min(1.15, view.k)), '700', isHov ? '#fff' : (a.life ? 'rgba(255,225,232,0.88)' : 'rgba(230,240,255,0.85)'));
         ctx.globalAlpha = 1;
       });
 
@@ -1884,11 +2331,12 @@
     var ps = toScreen(p.px, p.py);
     if (ps.x < -120 || ps.x > W + 120 || ps.y < -80 || ps.y > H + 80) return;
     var isH = hovered && hovered.type === 'proj' && hovered.ref === p;
-    var col = p.type === 'w' ? C_W : C_P;
-    var r = (p.group ? 8.5 : (p.small ? 4 : 5.5)) * view.k;
+    var col = colOf(p);
+    var r = Math.max(p.small ? 1.6 : 2.2, (p.group ? 8.5 : (p.small ? 4 : 5.5)) * view.k);
     ctx.globalAlpha = dimA(p.area);
     node(ps.x, ps.y, r, col, isH);
-    if (p.star) drawStar(ps.x + r * 0.8 + 4, ps.y - r * 0.8 - 4, Math.max(3.8, 4.4 * Math.min(1.1, view.k)));
+    /* stelline solo da vicino: a vista chiusa parlano i fili dorati */
+    if (p.star && view.k >= 0.85) drawStar(ps.x + r * 0.8 + 4, ps.y - r * 0.8 - 4, Math.max(3.8, 4.4 * Math.min(1.1, view.k)));
     /* etichette solo con zoom o hover: da lontano sono neuroni, da vicino sono progetti */
     if (view.k > 1.05 || isH) {
       var fs = Math.max(9.5, (p.group ? 11.5 : 10.5) * Math.min(1.1, view.k));
