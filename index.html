@@ -493,6 +493,7 @@
     /* ── confine: i side project ── */
     personal: { name: 'side quests', x: 850, y: 1650, ringMin: 135, ringMax: 190, hub: true, card: true },
     /* ── emisfero destro: who I am (lontano, di là dal vuoto) ── */
+    vision:   { name: 'my manifesto', x: 2400, y: -2150, ringMin: 34, ringMax: 46, hub: true, life: true },
     origins:  { name: 'origins',    x: 2450, y: -1450, ringMin: 175, ringMax: 255, hub: true, life: true },
     sport:    { name: 'sport',      x: 3450, y: -400, ringMin: 145, ringMax: 205, hub: true, life: true },
     mindfuel: { name: 'mind fuel',  x: 2200, y: 500, ringMin: 145, ringMax: 205, hub: true, life: true },
@@ -570,7 +571,9 @@
     ['cities', 'pn'],            // Barcellona → papernest
     ['indie', 'podcast'],        // rap da piccolo → il podcast con Drimer
     ['alix', 'nucleus'],         // il bambino venditore → gli anni agency
-    ['sea', 'beach']             // il mare → il beach volley (interna, ma è la più vera)
+    ['sea', 'beach'],            // il mare → il beach volley (interna, ma è la più vera)
+    ['manifesto', 'pn'],         // la tesi → dove la sto vivendo
+    ['manifesto', 'checker']     // "master AI" → il quality layer AI
   ];
 
   var PROJECTS = [
@@ -1259,7 +1262,7 @@
     name: 'mum, the colorful soul', metric: 'the most important person',
     desc: 'the right hemisphere of this site, in human form',
     free: [
-      { h: 'The story', t: 'My mum is a painter. An extrovert soul with a talent for seeing the world the way good people do, and painting it accordingly. She is the most important person in my life.' },
+      { h: 'The story', t: 'My mum is a painter, and an extrovert soul with a talent for seeing the world the way good people do. She paints a bit of everything: a series of self-portraits, a large body of work on nature and the sea, another on animals (monkeys, mostly, which are really the family in disguise), and brand-new pieces alongside. She is the most important person in my life.' },
       { h: 'What she taught me', t: 'Everything that is not concrete: how to talk to people, how to stand in the middle of them, what my values are. My empathy comes from her. Even my being vegetarian comes from there: it is not an environmental stance, I simply do not want animals to be exploited. Respect, more than diet.' },
       { h: 'Where she shows up at work', t: 'In the first line of my CV ("empathic by nature..."), in how I give feedback, in how careful I am that my communication never damages anyone. And honestly: this whole right hemisphere is basically her.' }
     ] },
@@ -1285,8 +1288,9 @@
     name: 'the €1,500 exhibition', metric: 'with my brother',
     desc: 'her paintings, a good cause, a few days',
     free: [
-      { h: 'The story', t: 'With my brother, we took all the paintings mum had at home and organized an art exhibition, put together in a few days. We raised €1,500, all donated to a charity.' },
-      { h: 'What it taught me', t: 'Shipping fast is a skill, but shipping fast for something that matters is a joy. Also: never underestimate the logistics of hanging forty paintings.' }
+      { h: 'The story', t: 'With my brother I took all the paintings mum had at home and turned them into a real exhibition, hosted for free at the Casa della Cultura in Calderara di Reno, near Bologna. Her friends and the people who came to see the work donated as they visited.' },
+      { h: 'The result', t: 'We raised <b>€1,500</b>, all given to Fondazione ANT, which provides free home care to cancer patients. Her paintings, our legwork, someone else’s better days.' },
+      { h: 'What it taught me', t: 'Shipping fast is a skill; shipping fast for something that matters is a joy. And that the nicest way to use a talent is to turn it into help for someone who needs it.' }
     ] },
 
   { id: 'alix', area: 'origins', type: 'l', star: false,
@@ -1394,6 +1398,17 @@
     free: [
       { h: 'The story', t: 'Summer after summer at the sea with my mum: it is the oldest happy memory I have, and it never stopped. Today it looks like beach volley on the Barcelona shoreline.' },
       { h: 'The rule', t: 'I would not take one more euro over one more dive into the sea. It is the cheapest sentence in this whole website and the truest.' }
+    ] },
+
+  { id: 'manifesto', area: 'vision', type: 'l', star: true,
+    name: 'the manifesto', metric: 'where the work is going',
+    desc: 'why I believe the SEO Manager is the next Head of Digital',
+    free: [
+      { h: 'The thesis', t: 'I tell my interns this constantly: the SEO Manager is going to become the next Head of Digital. Not out of ambition, out of scope. It is quietly turning into the most complete role in the whole digital department.' },
+      { h: 'We are the ones forced to master AI', t: 'AI did not "touch" our job, it entered it at 100%. So we are the only function <b>obliged</b> to understand AI workflows (we work inside them every day) and how large language models actually retrieve and cite sources, to show up in the answers of ChatGPT and Perplexity. On that topic we have to be as fluent as the developers, because it hits our work the most.' },
+      { h: 'From Search Engine to Search Everywhere', t: 'SEO stopped meaning Search Engine Optimization and became what people now call Search Everywhere Optimization: users search on Google, on LLMs, and on social. TikTok and Instagram are search engines for a whole generation. So we have to know Google as always, but also how to be found on social, and how to rank inside an AI answer.' },
+      { h: 'The full stack, almost', t: 'Put it together: AI, Google, social, plus tracking and analytics, because we have to read the data (Search Console, GA4) to prove any of it. The only missing piece is paid acquisition, and honestly that is a quarter of learning once you already own intent, content and channels.' },
+      { h: 'The conclusion', t: 'When a company has to decide who becomes Head of Digital, it picks the person with the widest view, not the social specialist who has never heard of crawl budget. The one who has worked with AI, Google, social, and analytics at once. I am betting my career on being exactly that person.' }
     ] }
   ];
 
@@ -1524,7 +1539,7 @@
   /* ════════════ VIEW ════════════ */
 
   /* la vista home inquadra SEMPRE tutta la mappa in un frame */
-  var WORLD = { x1: -3750, y1: -2250, x2: 3900, y2: 2250 };
+  var WORLD = { x1: -3750, y1: -2450, x2: 3900, y2: 2250 };
   var HOME_VIEW = { x: 0, y: 0, k: 0.4 };
 
   function fitRect(r, pad) {
@@ -1811,7 +1826,7 @@
 
   function flatOrder() {
     var out = [];
-    ['tech', 'on', 'off', 'ai', 'nucleus', 'sky', 'spreco', 'ied', 'personal', 'origins', 'sport', 'mindfuel', 'places'].forEach(function (k) {
+    ['tech', 'on', 'off', 'ai', 'nucleus', 'sky', 'spreco', 'ied', 'personal', 'vision', 'origins', 'sport', 'mindfuel', 'places'].forEach(function (k) {
       AREAS[k].children.forEach(function (p) {
         out.push(p);
         if (p.group) COMPARA.subChildren.forEach(function (s) { out.push(s); });
@@ -1894,7 +1909,7 @@
   lifeBanner.style.cssText = 'font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; padding-top:16px; color:#ef8fa3;';
   lifeBanner.innerHTML = '<span>who I am</span>';
   sideList.appendChild(lifeBanner);
-  ['origins', 'sport', 'mindfuel', 'places'].forEach(function (k) { sideGroup(k, false); });
+  ['vision', 'origins', 'sport', 'mindfuel', 'places'].forEach(function (k) { sideGroup(k, false); });
 
   function markSidebar(id) {
     document.querySelectorAll('.s-item.hit').forEach(function (el) { el.classList.remove('hit'); });
