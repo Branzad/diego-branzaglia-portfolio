@@ -1,0 +1,135 @@
+# Diego Branzaglia
+
+> SEO Manager and AI search (GEO) specialist based in Barcelona. 80 projects across SEO, generative engine optimization and AI workflows. Contact: diegobranzaglia@gmail.com
+
+## Manifesto
+
+I tell my interns the same thing every year: SEO was never about Google.
+
+SEO is about being where people search. For a long time that place had one name. Today a teenager looks for a restaurant on TikTok. Someone else asks ChatGPT which laptop to buy. A developer trusts a Reddit thread more than any landing page. And most of us still type our doubts into Google at two in the morning. Same questions, different doors.
+
+If your job is to stand behind every one of those doors, you can’t stay in one room. You have to understand how a social feed decides what to show, and how a language model decides whom to quote. You have to talk to the communities living under blog posts and inside forums, without sounding like a brand. You need a feel for branding, because a model only repeats what the world already says about you. And you have to automate everything that can be automated, because the hours you save are the only way to do all of this... and still rank on Google.
+
+Nobody else in a digital team is forced to look at all of it at once. Social sees social. Paid sees paid. Product sees the product. The SEO has to see the whole map, because people cross all of it in a single afternoon.
+
+That is what makes this role so hard right now. The rules change every month, half of the playbook is being written while we play, and the answer you optimize for today is different the next time someone asks.
+
+And that is exactly why it is the place to be. A role that has to understand search, social, AI, communities, brand and automation is not “the SEO person” anymore. It looks a lot more like a Head of Digital.
+
+I’m betting my career on it.
+
+
+## Work
+
+### papernest (SEO Manager · Nov 2025 → today)
+
+Team of 7, 3 websites, cross-market projects (IT·ES·FR). The whole funnel, from the first click on Google to the signed customer, and the AI search work that now decides whether a brand gets named in ChatGPT, Gemini and AI Overviews. Key result: +23.19% net margin YoY.
+
+- **AI crawler readiness** (GEO · AI search, all markets fixed): our pages were invisible to AI assistants. All sites readable by AI crawlers. The kind of win you measure by what did not happen to your visibility.
+- **AI extraction audit** (GEO · AI search, up to 95% lost): what an AI extractor keeps of your page, and what it throws away. Custom components were losing up to 95% of their text, on templates covering an estimated 56k pages. On a price page, extracted table cells went from 17/50 to 50/50 in testing. The fixes are live and working. Honest limit: the extractors of OpenAI, Google and Anthropic are not public, so this is a proxy, not their pipeline.
+- **prompt research** (GEO · AI search, 4 sources → 1 list): keyword research, for people who talk to a chatbot. Refined on papernest data: in one run, 1,233 Search Console rows collapsed into 191 intents. It also surfaced something unexpected: machine-generated prompts already sitting in Search Console (27 in one topic, 49 in another). They are set aside, because they are not human demand.
+- **LLM citation tracking** (GEO · AI search, used weekly): who gets cited when the answer is not a list of links. Run every week on the French market, brand versus competitors.
+- **AI Overview tracker** (GEO · AI search, 48% → 72%): watching AI Overviews arrive in France, on the same keywords. On 1,605 keywords measured in all three runs, AI Overview presence went 48.0% → 49.8% → 72.1%. Between SEO and GEO: that is exactly where this node sits.
+- **AI answer variance** (GEO · AI search, 5 runs can lie): one screenshot of ChatGPT is an anecdote, not a measurement. On a global web-hosting brand (not papernest data): 280 runs across 4 platforms. Five runs misjudged the average by up to half a point on a 0-4 scale, and on one prompt the brand was absent in 6 runs out of 15 on AI Mode. The tracking we ran weekly at papernest now has error bars.
+- **real prompts, not invented ones** (GEO · AI search, 658 questions → 8 prompts): simulate, don’t guess: start from what people already asked. On the web-hosting market (not papernest data): 8 prompts, each traceable to a real phrasing. This is the prompt research built at papernest, taken to a new market and a new language.
+- **prices AI cannot read** (GEO · AI search, 24 prices → 0 extracted): a pricing page can be perfect for people and empty for machines. On a global web-hosting brand (not papernest data): 71% of AI answers that quoted an entry price quoted one out of sync with the live page (52 of 73). Same method as the AI extraction audit built at papernest.
+- **entity salience** (GEO · AI search, who the page is really about): assistants read your tutorials too: are they about you?. Not papernest data. On the brand’s own small-business tutorial, "WordPress" scored 0.199 and "website builder" 0.006: the page was about the wrong thing. In domain-related sources the brand held 6% of the weight against 53% for the leader. Built on the entity extractor made at papernest.
+- **AI visibility experiment** (GEO · AI search, sized on real variance): a win you can prove before you start. Designed for a web-hosting brand (not papernest data). An experiment where "it worked" has a number attached before it starts.
+- **long-tail doors by market** (GEO · AI search, city keywords at KD 0): when the head terms are taken, open many small doors. A three-market plan for a random video chat app (not papernest data), with the risk written next to the opportunity.
+- **copy pipeline per market** (GEO · AI search, one prompt vs a pipeline): localized copy that does not sound translated. Shown side by side on a real landing page (not papernest data): the chatbot draft against the pipeline output, claim by claim.
+- **AI presence of an app** (GEO · AI search, 0 of 103 answers): organic traffic does not mean you exist in AI answers. Not papernest data. The app appeared in 0 of 103 answers. AI Overviews cited Reddit in 32 of 40 runs, ChatGPT cited competitors’ own sites. What worked for web hosting (listicles) does not work here: the sources depend on the category.
+- **compara** (SEO on-page, 58.63% of net margin): the diversification plan: why everything below was born. The new clusters now generate 58.63% of our monthly net margin.
+- **component library** (SEO on-page, 20+ components): AI-built components for visual content quality. Visual content quality raised across the whole site with zero markup drift, and a shared vocabulary between SEO and design.
+- **unique content finder** (SEO on-page, +10% quality): find what nobody says, then say it. Around +10% quality on final articles, on the dimension Google explicitly rewards.
+- **local distributor finder** (SEO on-page, fewer wrong leads): type a ZIP code, get your grid operator. Unique content on the pages and fewer unqualified leads entering the funnel with the wrong problem.
+- **crawl budget forensics** (SEO tech, ~30% recovered): why Google was burning a third of our crawl budget. Around 30% of crawl budget recovered, on every website of the group, in every country.
+- **the JavaScript tax** (SEO tech, 52ms vs 1.8s): the number that reframed our rendering debate. Rendering priorities re-ordered around measured evidence. 52ms vs 1.8s became the one-line argument that survived every meeting.
+- **knowledge graph engineering** (SEO tech, 4h → 30min): entities first, markup second (this site is the demo). Structured data production went from 4 hours to 30 minutes per page. Pilot live on a major provider: 35 URLs mapped, sitewide markup bugs found and specced for removal along the way.
+- **entity extraction (Google NLP)** (SEO tech, confidence > 90): reading our pages the way Google does: entities, not keywords. Interlinking suggestions with confidence above 90, duplication surfaced early, and misread entities caught before publishing.
+- **core update forensics** (SEO tech, 5 markets, hours): who won and who lost, cluster by cluster. The May 2026 core update mapped in a few hours across 5 markets: it showed which clusters drove the +31% on the main site and which pages needed attention, while competitors were still guessing.
+- **technical audit framework** (SEO tech, 200+ checks · 2 speeds): the audit playbook I brought with me from the agency years. Born at Nucleus (50+ audits for clients including Corriere della Sera and Mercedes), now the backbone of papernest technical SEO. The two nodes are connected: follow the line.
+- **papers finder** (SEO off-page, 2 angles + 10 analyses): original PR angles mined from open data and science. Together with the analysis builder, -66% time on the research phase of every report.
+- **analysis builder** (SEO off-page, parametric xlsx): living analyses where every number is traceable. Fully auditable numbers, -66% research time (with papers finder), same analytical quality.
+- **writing pipeline** (SEO off-page, -33% writing time): from insights to final draft, with human gates. -33% time on report writing, while the final pass on content and syntax stays fully human.
+- **outreach scoring** (SEO off-page, Corriere · Repubblica · ABC): the right 25 journalists for every report, with the why attached. Selection time cut by 50%, and the whole pipeline (idea to submission) saving 46% of the time at equal quality. First AI-built report picked up by Corriere della Sera, la Repubblica and ABC, plus many others.
+- **page checker** (AI automation, ~11h saved weekly): the quality layer: AI that writes needs AI that checks. About 15 minutes saved per article. At ~45 articles a week, that is ~11 hours of review time returned to the team, every single week.
+- **sentiment analysis model** (AI automation, adopted by growth): thousands of real comments, scored and auditable. Adopted by the growth team, with components reused by our teams in France and Spain. The ranking it powers is public.
+- **price constants automation** (AI automation, 80h → 30min): ~7,000 offers repriced in half an hour. From 80 hours to 30 minutes per run, including the WordPress import, with full market coverage instead of partial.
+- **best-offer podium updater** (AI automation, days → 1 hour): six money pages refreshed every two weeks. From days of work to 1 hour on a Monday morning, every two weeks.
+- **4xx link cleaner** (AI automation, 60min → 10min): broken internal links, fixed with confidence scores. From 1 hour to 10 minutes per week of human time, most of it final review.
+- **HTML code corrector** (AI automation, 4h → 1h per page): any agent’s HTML, translated into our WordPress dialect. Manual review and integration cut from 4 hours to 1 per page, and the human-error class removed entirely: every page looks and functions correctly at first import.
+
+### Nucleus agency (SEO Strategist · 2023 / 2025)
+
+Agency years: audits, migrations and omnichannel strategies for clients like Corriere della Sera and Mercedes. Key result: one client: 82k → 154k clicks/mo.
+
+- **omnichannel growth** (Nucleus, 82k → 154k clicks/mo): one piece of content, five lives. Monthly organic clicks grew from 82,000 to 154,000: +72,000 clicks a month, +88%.
+- **technical audit framework** (Nucleus, 200+ checks · 2 speeds): a living audit playbook, from light checks to deep dives. 50+ audits delivered across news, ecommerce and blogs, for clients including Corriere della Sera and Mercedes. And the framework followed me: it is the backbone of the technical work you see in the papernest cluster (follow the links from this node).
+- **TikTok as a search engine** (Nucleus, project lead): search optimization where Gen Z actually searches. 
+- **SEO training** (Nucleus, journalists + digital teams): teaching the search mindset, not the checklist. Training journalists trained me back: it is where I learned to explain complex things simply.
+
+### Sky TG24 (Audience Development · 2022 / 2023)
+
+News SEO at Italy's leading all-news channel, where ranking is decided in minutes. Key result: Sanremo 2023: +88% unique users.
+
+- **Sanremo 2023** (Sky TG24, +88% unique users): 150+ contents planned in one week. +88% unique users versus the previous edition.
+- **Voice** (Sky TG24, Gen Z in the room): product testing, SEO and tracking for a Gen Z platform. 
+- **daily news SEO** (Sky TG24, Trends → metadata): ranking decided in minutes, every day. 
+
+### Sprecometro (Head of Digital · 2021 → today)
+
+Food-waste app by the Waste Watcher Observatory (University of Bologna). My longest-running project. Key result: 25k app downloads · +5,000 followers.
+
+- **social & content** (Sprecometro, +5,000 followers): a communication strategy built from zero. +5,000 followers grown on social.
+- **Meta campaigns** (Sprecometro, 25k downloads): paid acquisition on a research budget. The app reached 25,000 downloads, with the campaigns as the main paid driver... on a €5,000 total budget.
+- **website UI/UX** (Sprecometro, design → live): the web face of the app. 
+
+### IED Milano (Master, Digital Communication · 2021 / 2022)
+
+Where I learned to build strategies: 7 projects, 2 with real clients.
+
+- **Somatoline** (IED, real client): mental health, not body positivity. 
+- **Acqua alle Rose** (IED, real client): one gesture, unchanged for 40 years. 
+- **Scuderia Ferrari** (IED, exercise): the Tifosi, finally at the center. 
+- **The North Face** (IED, exercise): three pillars, from tech to urban. 
+- **Cameo** (IED, exercise): desserts as memory machines. 
+- **Iliad** (IED, exercise): irreverence, translated for two generations. 
+- **Zurich** (IED, exercise): a fake insurance with a real impact. 
+
+## Side projects
+
+### Side quests (Personal projects · 2020 →)
+
+A podcast, a TikTok experiment, multiplayer games for my friends, a surf bot: personal curiosity that kept turning into work.
+
+- **the podcast** (Side quests, 2020 · 5 episodes): "Fuori dalla giungla", recorded in my small room. Abandoned when work took over... but it taught me production, distribution and how hard audio grows.
+- **TikTok algorithm study** (Side quests, lockdown experiment): ironic videos as a research method. A few tens of euros earned (the ROI of curiosity) and an understanding of TikTok mechanics that later became a client project at Nucleus.
+- **ADI Design Museum** (Side quests, first strategy, approved): my first strategy, completely self-taught. The proposal was approved, and several points were implemented by the client.
+- **Fanta NBA** (Side quests, 146 games in 5 weeks): draft legends, talk trash, lift the trophy. 146 finished games between October 6 and November 11, 2026.
+- **Yucca** (Side quests, party game): everyone gets the question, one person has to fake it. Rules written and played on the same day. Then came the avatars, the scores and a shareable report card.
+- **Crassula** (Side quests, 3-8 players, bots included): the card game we play at the bar, for friends who moved abroad. Online and played with friends across countries. Built with Claude Code.
+- **surf bot** (Side quests, 16 spots, 9:30 sharp): is it worth getting wet today?. Live every morning at 9:30. Still being calibrated, one session at a time.
+
+## Who I am
+
+### The human side (Origins, sport, mind fuel, places)
+
+The right hemisphere of the map: where the way I work comes from.
+
+- **mum, the colorful soul** (origins, the most important person): the right hemisphere of this site, in human form. My mum is a painter, and an extrovert soul with a talent for seeing the world the way good people do. She paints a bit of everything: a series of self-portraits, a large body of work on nature and the sea, another on animals (monkeys, mostly, which are really the family in disguise), and brand-new pieces alongside. She is the most important person in my life.
+- **dad, the method** (origins, processes, by blood): a design professor who wrote the books on process. My dad teaches design at a fine arts academy and a design school in Milan, has written a stack of books about design processes, and has represented Italian design abroad. Professionally impeccable, the kind of person whose deliverables you could frame.
+- **my first client: mum** (origins, copywriting, as a kid): selling paintings online before selling anything else. As a kid I managed my mum’s social profile as a painter. She sent me the works, I wrote the copy and figured out how to present and sell them online.
+- **the €1,500 exhibition** (origins, with my brother): her paintings, a good cause, a few days. With my brother I took all the paintings mum had at home and turned them into a real exhibition, hosted for free at the Casa della Cultura in Calderara di Reno, near Bologna. Her friends and the people who came to see the work donated as they visited.
+- **the AliExpress hustle** (origins, age 12): my first market: the locker room. At 12 I discovered AliExpress and, more importantly, that basketball shoes and jerseys cost a fraction of what my teammates paid in stores. I bought for them, they paid me a bit more than my cost, everyone won.
+- **the Airbnb kid** (origins, age 13): managing guests before managing teams. My family had a flat in Porto San Giorgio we rarely used, so I put it on Airbnb and ran it: listings, bookings, arrivals. Many guests were foreigners, so my English got real very fast.
+- **€10 on Business Manager** (origins, age 14): the allowance that became a career. At 14 I asked my mum to skip the allowance and put €10 into Facebook Business Manager instead. She said yes (she always saw people, not risks).
+- **vegetarian, by empathy** (origins, respect > diet): not for the environment first: for the animals. I am vegetarian, and not primarily for the climate math: I do not want animals to be exploited. It is the same empathy I try to apply to people, extended a bit further.
+- **playmaker** (sport, semi-pro basketball): the guy who decides which play, at which moment. I played basketball at semi-professional level, as a playmaker. The playmaker runs the team: reads the moment, picks the right play, makes four other people better.
+- **Fortitudo on court, Virtus at heart** (sport, a Bologna thing): I played for one, I cheer for the other. In Bologna basketball is a religion with two churches. I played in Fortitudo and I support Virtus, which in my city is somewhere between brave and illegal.
+- **beach volley in Barcelona** (sport, current obsession): new friends, new city, same sea. Basketball was the obsession, beach volley is the present: it is how I made friends in Barcelona, how I live its beaches, and how an extrovert recharges (people, not solitude).
+- **Greek myths & philosophy** (mind fuel, workflow fuel): I quote myths in code reviews, and I mean it. Philosophy, philology, Greek myths, how the human mind works: the things I read when nobody asks me to. They surface constantly, when I design a workflow or give feedback to an intern, a myth or a philosophy concept usually shows up first.
+- **Cialdini & neuromarketing** (mind fuel, the drivers of people): what people want, before what they type. Persuasion principles, neuromarketing, the drivers behind decisions: I study them the way others follow sports stats.
+- **indie italiano** (mind fuel, on repeat): rap as a kid, indie now, nothing too weird. Rap when I was a kid (there is a podcast episode with a rapper on the border of this brain to prove it), Italian indie and pop now. Music is not my structured passion, and I am fine with that: not everything needs a strategy.
+- **China: a Martian on my own planet** (places & the sea, the trip): the most mind-opening trip of my life. I have travelled a lot around Europe, but China was different: people taking photos of me, a way of living completely unlike mine. I felt like an alien on my own planet, and it was the most beautiful trip of my life.
+- **Bologna → Milano → Barcelona** (places & the sea, 3 cities, 3 chapters): childhood, hustle, balance. Bologna is my childhood. Milano is where I moved for school and work: it gave me a lot and asked even more, and I do not see myself living for work alone (I am Gen Z enough to say work-life balance without blushing). Barcelona was not planned: papernest offered, the sea decided.
+- **the sea** (places & the sea, non-negotiable): my one hard requirement for a life. Summer after summer at the sea with my mum: it is the oldest happy memory I have, and it never stopped. Today it looks like beach volley on the Barcelona shoreline.
